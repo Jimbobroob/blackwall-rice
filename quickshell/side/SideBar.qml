@@ -10,13 +10,13 @@ import "../theme"
 import "../services"
 import "../widgets"
 
-// Vertical bar on the left edge of the side monitor.
-// launcher | ws 6-10 | space | GPU temp | updates | tray | mic | volume | network | bell | power
+// Vertical bar on the left edge of the side monitor: a floating pill (inset from the edge).
+// launcher | ws 6-10 | window title | clock | GPU temp | updates | tray | mic | volume | network | bell | power
 PanelWindow {
     id: win
 
     anchors { left: true; top: true; bottom: true }
-    implicitWidth: 44
+    implicitWidth: 58
     color: "transparent"
     WlrLayershell.namespace: "rice-sidebar"
 
@@ -25,20 +25,78 @@ PanelWindow {
     readonly property var source: Pipewire.defaultAudioSource
     PwObjectTracker { objects: [win.sink, win.source] }
 
-    // docked strip flush with the screen edge, thin red line on the inner side
+    readonly property var top: ToplevelManager.activeToplevel
+    SystemClock { id: clock; precision: SystemClock.Minutes }
+    readonly property bool h12: Settings.clock.format === "12h"
+
+    // floating pill, same translucent card style as everything else; wheel over it steps through the side workspaces
     Rectangle {
-        anchors.fill: parent
+        id: pill
+        x: 8; y: 8
+        width: 44; height: parent.height - 16
+        radius: width / 2
         color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, Settings.panelAlpha)
+        border { width: 1; color: Theme.red_dim }
+        WheelHandler {
+            onWheel: e => {
+                const ids = Settings.monitors.side.workspaces
+                const i = ids.indexOf(win.mon && win.mon.activeWorkspace ? win.mon.activeWorkspace.id : ids[0])
+                const n = Math.max(0, Math.min(ids.length - 1, i + (e.angleDelta.y > 0 ? -1 : 1)))
+                if (n !== i) Hypr.gotoWorkspace(ids[n])
+            }
+        }
     }
-    Rectangle {
-        anchors { top: parent.top; bottom: parent.bottom; right: parent.right }
-        width: 1
-        color: Theme.red_dim
+
+    // focused window's app and title, written upwards between the workspaces and the clock
+    Item {
+        x: pill.x; width: pill.width
+        y: topCol.y + topCol.height + 10
+        height: Math.max(0, clk.y - 10 - y)
+        clip: true
+        visible: height > 40 && (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.toplevels.values.length > 0)
+        Text {
+            x: (parent.width - width) / 2 + 1
+            y: (parent.height - height) / 2
+            width: parent.height
+            rotation: 90
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: win.top ? (win.top.appId.split(".").pop() + " · " + win.top.title) : ""
+            color: Theme.muted
+            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10
+        }
+    }
+
+    // clock in the middle: hour over minute
+    Column {
+        id: clk
+        x: pill.x; width: pill.width
+        y: (win.height - height) / 2
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatTime(clock.date, win.h12 ? "h" : "HH")
+            color: Theme.magenta
+            font.family: "Rajdhani"; font.pixelSize: 24; font.bold: true
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatTime(clock.date, "mm")
+            color: Theme.magenta
+            font.family: "Rajdhani"; font.pixelSize: 24; font.bold: true
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            topPadding: 2
+            text: Qt.locale("en_US").toString(clock.date, "ddd d").toUpperCase()
+            color: Theme.muted
+            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 8
+        }
     }
 
     // top: launcher + workspaces
     Column {
-        anchors { top: parent.top; topMargin: 6; left: parent.left; right: parent.right; rightMargin: 1 }
+        id: topCol
+        anchors { top: pill.top; topMargin: 8; left: pill.left; right: pill.right }
         spacing: 4
 
         BarButton {
@@ -65,7 +123,7 @@ PanelWindow {
                 readonly property var hw: Hyprland.workspaces.values.find(w => w.id === modelData)
                 readonly property bool active: win.mon && win.mon.activeWorkspace && win.mon.activeWorkspace.id === modelData
                 readonly property bool occupied: !!(hw && hw.toplevels && hw.toplevels.values.length > 0)
-                x: 9
+                x: 10
                 width: 24; height: 24
                 radius: Settings.radiusSmall
                 color: active ? Theme.red : (wsHover.hovered ? Theme.overlay : "transparent")
@@ -87,7 +145,7 @@ PanelWindow {
 
     // bottom: status + system buttons
     Column {
-        anchors { bottom: parent.bottom; bottomMargin: 6; left: parent.left; right: parent.right; rightMargin: 1 }
+        anchors { bottom: pill.bottom; bottomMargin: 8; left: pill.left; right: pill.right }
         spacing: 2
 
         // GPU temp
@@ -159,7 +217,7 @@ PanelWindow {
                     id: menu
                     menu: trayItem.modelData.menu
                     anchor.window: win
-                    anchor.rect.x: win.width
+                    anchor.rect.x: pill.x + pill.width + 6
                     anchor.rect.y: trayItem.mapToItem(null, 0, 0).y
                     anchor.rect.width: 1
                     anchor.rect.height: trayItem.height

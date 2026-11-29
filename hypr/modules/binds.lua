@@ -1,4 +1,4 @@
--- Keybinds. Every bind here is listed in ~/Source/rices/blackwall-rice/docs/keybinds.md: keep them in sync.
+-- Keybinds. Every bind here is listed in ~/source/rices/blackwall-rice/docs/keybinds.md: keep them in sync.
 return function(rice)
     local mod = "SUPER"
     local function key(k) return mod .. " + " .. k end
@@ -11,12 +11,13 @@ return function(rice)
     hl.bind(key("D"), function() rice.toggle_app("discord") end)
 
     -- Windows
-    -- Spotify and Vesktop keep running in the tray after their window closes: quit the flatpak instead.
-    local quit_apps = { spotify = "com.spotify.Client", vesktop = "dev.vencord.Vesktop", discord = "dev.vencord.Vesktop" }
+    -- Spotify and Vesktop keep running in the tray after their window closes: quit the app instead.
+    -- Spotify is a flatpak (flatpak kill); Vesktop is the native AppImage (pkill).
+    local quit_apps = { spotify = "flatpak kill com.spotify.Client", vesktop = "pkill -f vesktop.bin", discord = "pkill -f vesktop.bin" }
     hl.bind(key("Q"), function()
         local win = hl.get_active_window()
         local app = win and quit_apps[(win.class or ""):lower()]
-        if app then hl.dispatch(hl.dsp.exec_cmd("flatpak kill " .. app))
+        if app then hl.dispatch(hl.dsp.exec_cmd(app))
         else hl.dispatch(hl.dsp.window.close()) end
     end)
     hl.bind(key("F"), hl.dsp.window.fullscreen({ action = "toggle", mode = "fullscreen" }))
@@ -89,11 +90,14 @@ return function(rice)
         hl.dispatch(hl.dsp.exec_cmd("qs ipc call switcher commit"))
     end, { release = true, ignore_mods = true, non_consuming = true, transparent = true })
 
-    -- Workspaces: 1-5 main, 6-10 side (Super+0 = 10). Monitor locking is in monitors.lua.
-    for i = 1, 10 do
-        local k = tostring(i % 10)
-        hl.bind(key(k),              hl.dsp.focus({ workspace = i }))
-        hl.bind(key("SHIFT + " .. k), hl.dsp.window.move({ workspace = i }))
+    -- Workspaces: 1-5 main (Super+1..5), 6-10 side (Super+Ctrl+1..5). Shift moves the window instead.
+    -- Monitor locking is in monitors.lua.
+    for i = 1, 5 do
+        local k = tostring(i)
+        hl.bind(key(k),                       hl.dsp.focus({ workspace = i }))
+        hl.bind(key("SHIFT + " .. k),         hl.dsp.window.move({ workspace = i }))
+        hl.bind(key("CTRL + " .. k),          hl.dsp.focus({ workspace = i + 5 }))
+        hl.bind(key("CTRL + SHIFT + " .. k),  hl.dsp.window.move({ workspace = i + 5 }))
     end
 
     -- System
