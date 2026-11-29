@@ -121,3 +121,4 @@ _(Claude ticks steps here as they are done, e.g. `- [x] P1.2 install.sh + rollba
 - [x] R-prefs (user request) settings panel (Super+I) with look / bar / clock / lock sections, saving through tools/set.py.
 - [x] R-polish (user request) panel style setting: new 'polished' look (solid cards, big radius, quiet borders, no scanlines/ticks) is the default; 'classic' restores the old look in one setting.
 - [x] R-popups (user request) Wi-Fi/Bluetooth popup (side bar network + Bluetooth buttons) and bottom deck (hover bottom edge / Super+Shift+W) on the side monitor.
+- [x] R-quick (user request) Quick panel (Super+A) on the main monitor; main monitor bar removed (bar.main_enabled=false).

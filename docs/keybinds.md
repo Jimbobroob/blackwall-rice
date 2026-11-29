@@ -41,6 +41,7 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 | Keys | Action |
 |---|---|
 | `Super + L` | Lock screen |
+| `Super + A` | Quick panel (bottom-right of the main monitor): clock, Wi-Fi / Bluetooth pills with lists, volume and mic sliders, mini player, settings and lock buttons. Esc or a click outside closes |
 | `Print` | Screenshot an area, then edit it in swappy |
 | `Super + Shift + S` | Snip: drag a region or click a window, then edit it in swappy |
 | `Super + Shift + V` | Clipboard history (Quickshell, centre of main monitor): list on the left, full entry on the right. Type to search, Tab cycles all / text / links / images, ↑↓ move, Enter pastes it into the window you came from, Delete removes the entry, Esc cancels. Old rofi picker: `hypr/scripts/clippick.sh` (unused) |
@@ -93,3 +94,4 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-11-29 (refine): added `Super + .` (emoji / kaomoji / symbols picker). `Super + Shift + V` now opens the Quickshell clipboard picker instead of rofi. The side bar clock opens a calendar + timer panel on click (mouse only).
 - 2026-11-29 (refine): added `Super + I` (settings panel).
 - 2026-11-29 (refine): added `Super + Shift + W` (bottom deck on the side monitor). The side bar's network and new Bluetooth buttons open the Wi-Fi / Bluetooth popup (mouse only).
+- 2026-11-29 (refine): added `Super + A` (quick panel on the main monitor). The main monitor's bottom bar is switched off (`bar.main_enabled`), so nothing there shows workspaces or the clock any more.

@@ -28,6 +28,7 @@ PickerPanel {
             { label: "panel corner radius", kind: "slider", path: "@radius", from: 0, to: 44, step: 2, digits: 0 },
             { label: "neovim transparent", kind: "toggle", path: "look.nvim_transparent" } ] },
         { name: "bar", items: [
+            { label: "main monitor bar", kind: "toggle", path: "bar.main_enabled" },
             { label: "main bar auto-hides", kind: "toggle", path: "bar.main_autohide" },
             { label: "bar font size", kind: "slider", path: "bar.font_size", from: 10, to: 16, step: 1, digits: 0 } ] },
         { name: "clock", items: [

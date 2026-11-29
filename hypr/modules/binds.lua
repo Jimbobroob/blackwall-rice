@@ -101,6 +101,9 @@ return function(rice)
         hl.bind(key("ALT + SHIFT + " .. k),  hl.dsp.window.move({ workspace = i + 5 }))
     end
 
+    -- Quick panel on the right of the main monitor (quickshell/menus/QuickPanel.qml)
+    hl.bind(key("A"), hl.dsp.exec_cmd("qs ipc call picker quick"))
+
     -- Emoji / kaomoji / symbols picker (quickshell/pickers/Charms.qml)
     hl.bind(key("period"), hl.dsp.exec_cmd("qs ipc call picker charms"))
 

@@ -161,6 +161,7 @@
     ]
   },
   "bar": {
+    "main_enabled": false,
     "main_height": 28,
     "font_size": 12,
     "main_autohide": true

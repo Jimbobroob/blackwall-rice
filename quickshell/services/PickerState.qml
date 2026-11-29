@@ -9,8 +9,11 @@ Singleton {
     id: root
     property string open: ""
     property bool calOpen: false
+    // quick panel on the right of the main monitor (Super+A)
+    property bool quickOpen: false
+    function toggleQuick() { open = ""; calOpen = false; quickOpen = !quickOpen }
 
-    function toggle(name) { calOpen = false; open = open === name ? "" : name }
+    function toggle(name) { calOpen = false; quickOpen = false; open = open === name ? "" : name }
     function close() { open = "" }
     function toggleCal() { open = ""; calOpen = !calOpen }
 
@@ -20,6 +23,7 @@ Singleton {
         function clip(): void { root.toggle("clip") }
         function prefs(): void { root.toggle("prefs") }
         function cal(): void { root.toggleCal() }
-        function close(): void { root.close(); root.calOpen = false }
+        function quick(): void { root.toggleQuick() }
+        function close(): void { root.close(); root.calOpen = false; root.quickOpen = false }
     }
 }
