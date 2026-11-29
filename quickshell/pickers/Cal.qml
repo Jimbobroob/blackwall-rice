@@ -55,7 +55,7 @@ PanelWindow {
         else sel = L.addDays(sel, n * (view === "week" ? 7 : 1))
     }
     function addEvent(date, a, b) { editing = { occ: null, date: date || sel, start: a === undefined ? 9 * 60 : a, end: b === undefined ? 10 * 60 : b } }
-    function openOcc(o) { editing = { occ: o, date: o.date, start: 0, end: 0 } }
+    function openOcc(o) { if (!o.holiday) editing = { occ: o, date: o.date, start: 0, end: 0 } }   // holidays are read-only
 
     GlitchIn { id: pop; target: card; z: 1 }
 
@@ -150,8 +150,11 @@ PanelWindow {
                         readonly property bool inMonth: date.slice(0, 7) === win.sel.slice(0, 7)
                         readonly property bool isToday: date === win.today
                         readonly property bool isSel: date === win.sel
+                        // tint days that aren't the usual: home, or off on a work day (holiday, time off)
+                        readonly property var st: Calendar.status(date)
+                        readonly property color tint: Calendar.statusColor(st.status)
                         x: (index % 7) * 40 + 2; y: 54 + Math.floor(index / 7) * 36; width: 36; height: 32; radius: Settings.radiusSmall
-                        color: isToday ? Theme.red : "transparent"
+                        color: isToday ? Theme.red : inMonth && (st.status === "home" || (st.status === "off" && st.why !== "weekend")) ? Qt.rgba(tint.r, tint.g, tint.b, 0.2) : "transparent"
                         border { width: isSel && !isToday ? 1 : 0; color: Theme.red }
                         Text {
                             anchors.centerIn: parent; anchors.verticalCenterOffset: -2
@@ -224,7 +227,7 @@ PanelWindow {
                             Text { width: parent.width; elide: Text.ElideRight; text: modelData.title; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
                             Text {
                                 text: (modelData.date === win.today ? "today" : modelData.date === L.addDays(win.today, 1) ? "tomorrow" : Qt.locale("en_US").toString(L.parse(modelData.date), "ddd d MMM"))
-                                    + (modelData.allDay || !modelData.start ? " · all day" : " · " + modelData.start)
+                                    + (modelData.span > 0 ? " · " + (modelData.span + 1) + " days" : modelData.allDay || !modelData.start ? " · all day" : " · " + modelData.start)
                                 color: Theme.muted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10
                             }
                         }

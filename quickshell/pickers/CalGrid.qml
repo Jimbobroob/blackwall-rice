@@ -3,7 +3,7 @@ import "../theme"
 import "../services"
 import "../services/calendar-logic.js" as L
 
-// Hour timeline for one day or a week: all-day events on top, timed events as blocks (overlaps sit side by side).
+// Hour timeline for one day or a week: work-day tag (office / home / off) by each date, all-day events and holidays on top, timed events as blocks (overlaps sit side by side).
 // Drag on empty space to create an event (15 minute snap); click an event to open it.
 Item {
     id: g
@@ -20,6 +20,20 @@ Item {
     Timer {
         interval: 30000; repeat: true; running: true
         onTriggered: { const n = new Date(); g.today = L.ds(n); g.nowMin = n.getHours() * 60 + n.getMinutes() }
+    }
+
+    // your work day as a small dot + word (office / home / off)
+    component DayTag: Row {
+        property string date: ""
+        readonly property var st: Calendar.status(date)
+        spacing: 4
+        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; radius: 3; color: Calendar.statusColor(parent.st.status) }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: parent.st.status
+            color: parent.st.status === "off" && parent.st.why === "weekend" ? Theme.muted : Calendar.statusColor(parent.st.status)
+            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 9; font.letterSpacing: 1
+        }
     }
 
     // tallest all-day stack among the visible days
@@ -44,6 +58,7 @@ Item {
                     color: hd.isToday ? Theme.red : Theme.muted
                     font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; font.letterSpacing: 1.5
                 }
+                DayTag { anchors.right: parent.right; anchors.rightMargin: 6; y: 4; date: hd.modelData }
                 Text {
                     x: 6; y: 15
                     text: Number(hd.modelData.slice(8))

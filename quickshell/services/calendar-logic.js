@@ -3,7 +3,9 @@
 // Pure calendar logic (no QML): dates are "YYYY-MM-DD" strings, times "HH:MM" strings (local time).
 // An event: { id, title, date, start, end, allDay, color, notes, alert (minutes before, -1 = none),
 //   repeat: { freq: "none|daily|weekly|monthly|yearly", interval, days: [0..6, Mon = 0] (weekly), until: "YYYY-MM-DD" | "", count: 0 },
-//   exceptions: [dates removed], overrides: { date: { title, start, end, ... } } }.
+//   exceptions: [dates removed], overrides: { date: { title, start, end, ... } },
+//   span: extra days an all-day event covers (0 = one day; a week off = 6), day: "" | "off" | "office" | "home" (what it
+//   makes of your work day) }. Exceptions and overrides are keyed by the date an occurrence starts.
 // Tested with node (see docs/progress.md R-calendar).
 
 function pad(n) { return (n < 10 ? "0" : "") + n }
@@ -46,7 +48,7 @@ function matches(ev, date) {
     return false
 }
 
-function occursOn(ev, date) {
+function startsOn(ev, date) {
     if (!matches(ev, date)) return false
     if (ev.exceptions && ev.exceptions.indexOf(date) >= 0) return false
     const r = ev.repeat
@@ -59,20 +61,105 @@ function occursOn(ev, date) {
     }
     return true
 }
+function spanOf(ev, start) {
+    const ov = ev.overrides && ev.overrides[start]
+    const s = ov && ov.span !== undefined ? ov.span : ev.span
+    return ev.allDay || (ov && ov.allDay) ? Math.max(0, Math.floor(s || 0)) : 0
+}
+// the date the occurrence covering `date` starts on (multi-day all-day events), or "" if none does
+function coverStart(ev, date) {
+    let most = ev.span || 0
+    if (ev.overrides) for (const k in ev.overrides) most = Math.max(most, ev.overrides[k].span || 0)
+    most = Math.min(366, Math.max(0, Math.floor(most)))
+    for (let k = 0; k <= most; k++) {
+        const s = k ? addDays(date, -k) : date
+        if (startsOn(ev, s) && spanOf(ev, s) >= k) return s
+    }
+    return ""
+}
+function occursOn(ev, date) { return coverStart(ev, date) !== "" }
 
-// every occurrence on one date: all-day first, then by start time
-function occurrences(events, date) {
+// every occurrence on one date: all-day first, then by start time. o.date is the day the occurrence starts (what the
+// editor works on), o.day the date asked for. `extra` = occurrences that aren't events (public holidays), put first
+function occurrences(events, date, extra) {
     const out = []
     for (const ev of events) {
-        if (!occursOn(ev, date)) continue
-        const o = Object.assign({}, ev, (ev.overrides && ev.overrides[date]) || {})
-        o.date = date; o.baseDate = ev.date; o.id = ev.id
+        const s = coverStart(ev, date)
+        if (!s) continue
+        const o = Object.assign({}, ev, (ev.overrides && ev.overrides[s]) || {})
+        o.date = s; o.on = date; o.baseDate = ev.date; o.id = ev.id
+        o.span = spanOf(ev, s)
         o.recurring = !!(ev.repeat && ev.repeat.freq && ev.repeat.freq !== "none")
-        o.key = ev.id + "|" + date
+        o.key = ev.id + "|" + s
         out.push(o)
     }
     out.sort((x, y) => (y.allDay ? 1 : 0) - (x.allDay ? 1 : 0) || (x.start || "").localeCompare(y.start || "") || (x.title || "").localeCompare(y.title || ""))
-    return out
+    return extra && extra.length ? extra.concat(out) : out
+}
+
+// ---- UK public holidays ----
+// Easter Sunday (anonymous Gregorian algorithm)
+function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451)
+    const month = Math.floor((h + l - 7 * m + 114) / 31), day = (h + l - 7 * m + 114) % 31 + 1
+    return y + "-" + pad(month) + "-" + pad(day)
+}
+function nthMonday(y, m, n) {   // n = 1 first, -1 last; m = 1..12
+    if (n > 0) { const f = y + "-" + pad(m) + "-01"; return addDays(f, (7 - weekday(f)) % 7 + (n - 1) * 7) }
+    const l = y + "-" + pad(m) + "-" + pad(daysInMonth(y, m)); return addDays(l, -weekday(l))
+}
+// the usual rules for a region ("england-and-wales" | "scotland" | "northern-ireland"): [{ date, title }].
+// A day that lands on a weekend (or on another holiday's substitute) moves to the next free weekday.
+function ukRules(y, region) {
+    const e = easter(y), fixed = [], movable = []
+    const d = (m, dd) => y + "-" + pad(m) + "-" + pad(dd)
+    fixed.push([d(1, 1), "New Year’s Day"])
+    if (region === "scotland") fixed.push([d(1, 2), "2nd January"])
+    if (region === "northern-ireland") fixed.push([d(3, 17), "St Patrick’s Day"])
+    movable.push([addDays(e, -2), "Good Friday"])
+    if (region !== "scotland") movable.push([addDays(e, 1), "Easter Monday"])
+    movable.push([nthMonday(y, 5, 1), "Early May bank holiday"])
+    movable.push([nthMonday(y, 5, -1), "Spring bank holiday"])
+    if (region === "northern-ireland") fixed.push([d(7, 12), "Battle of the Boyne (Orangemen’s Day)"])
+    movable.push([region === "scotland" ? nthMonday(y, 8, 1) : nthMonday(y, 8, -1), "Summer bank holiday"])
+    if (region === "scotland") fixed.push([d(11, 30), "St Andrew’s Day"])
+    fixed.push([d(12, 25), "Christmas Day"], [d(12, 26), "Boxing Day"])
+    const taken = {}, out = []
+    for (const [date, title] of movable) { taken[date] = true; out.push({ date, title }) }
+    // fixed days already on a free weekday stay put first, so a weekend one moves past them (Christmas on a Sunday
+    // goes to Tuesday, Boxing Day keeps Monday)
+    const stays = f => weekday(f[0]) < 5 && !taken[f[0]]
+    for (const [date, title] of fixed.filter(stays).concat(fixed.filter(f => !stays(f)))) {
+        let x = date
+        while (weekday(x) >= 5 || taken[x]) x = addDays(x, 1)
+        taken[x] = true
+        out.push({ date: x, title })
+    }
+    return out.sort((a, b) => a.date.localeCompare(b.date))
+}
+// holidays for one year: the gov.uk list for years it covers (it has one-off days the rules can't know), the rules otherwise.
+// gov = the parsed https://www.gov.uk/bank-holidays.json or null
+function holidays(y, region, gov) {
+    if (!region || region === "none") return []
+    const list = gov && gov[region] && gov[region].events
+    if (list) {
+        const mine = list.filter(h => h.date && h.date.slice(0, 4) === String(y)).map(h => ({ date: h.date, title: h.title }))
+        if (mine.length) return mine
+    }
+    return ukRules(y, region)
+}
+
+// your day: { status: "office" | "home" | "off", why } from your events (off beats home beats office), then public
+// holidays, then the work week (workDays = [0..6], Mon = 0). `hol` = the holiday on that date or null
+function dayStatus(occs, date, hol, workDays) {
+    for (const st of ["off", "home", "office"]) {
+        const o = occs.find(x => x.day === st && !x.holiday)
+        if (o) return { status: st, why: o.title }
+    }
+    if (hol) return { status: "off", why: hol.title }
+    return (workDays || [0, 1, 2, 3, 4]).indexOf(weekday(date)) >= 0 ? { status: "office", why: "" } : { status: "off", why: "weekend" }
 }
 
 // side-by-side columns for overlapping timed events: adds col and cols to each. Events that overlap form a cluster
@@ -98,12 +185,15 @@ function layoutDay(occs) {
 }
 
 // the next `limit` occurrences from (date, minutes) on, within `days` days; all-day events count from midnight
-function upcoming(events, date, minutes, limit, days) {
-    const out = []
+// (a multi-day event shows once); extraOn(date) gives the non-event occurrences of a date (public holidays)
+function upcoming(events, date, minutes, limit, days, extraOn) {
+    const out = [], seen = {}
     for (let i = 0; i <= days && out.length < limit; i++) {
         const d = addDays(date, i)
-        for (const o of occurrences(events, d)) {
+        for (const o of occurrences(events, d, extraOn ? extraOn(d) : null)) {
             if (i === 0 && !o.allDay && o.start && mins(o.end || o.start) < minutes) continue
+            if (seen[o.key]) continue
+            seen[o.key] = true
             out.push(o)
             if (out.length >= limit) break
         }

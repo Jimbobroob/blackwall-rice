@@ -3,9 +3,11 @@ import "../theme"
 import "../services"
 import "../services/calendar-logic.js" as L
 
-// Event editor (new or existing). Fields: title, date, start / end (or all day), repeat (every N days / weeks on chosen
+// Event editor (new or existing). Fields: title, date, start / end (or all day, optionally to a later date), "my day"
+// (what it does to your work day: no change / off / office / home), repeat (every N days / weeks on chosen
 // days / months / years, optional end date), alert, colour, notes. For a repeating event you pick whether a change or a
-// delete hits this event only or all of them. Tab walks the text fields, Enter saves, Esc cancels.
+// delete hits this event only or all of them. New events get two shortcuts: birthday (yearly, all day, work day unchanged)
+// and time off (all day, off). Tab walks the text fields, Enter saves, Esc cancels.
 Rectangle {
     id: ed
 
@@ -26,7 +28,9 @@ Rectangle {
     property string fFreq: "none"
     property int fInterval: 1
     property var fDays: []
+    property string fDay: ""
     readonly property var alertOpts: [[-1, "none"], [0, "at start"], [5, "5 min"], [10, "10 min"], [30, "30 min"], [60, "1 hour"], [1440, "1 day"]]
+    readonly property var dayOpts: [["", "no change"], ["off", "off"], ["office", "office"], ["home", "home"]]
     readonly property var freqOpts: [["none", "never"], ["daily", "daily"], ["weekly", "weekly"], ["monthly", "monthly"], ["yearly", "yearly"]]
 
     readonly property bool repeatEditable: !recurring || scope === "all"
@@ -34,7 +38,9 @@ Rectangle {
     readonly property bool startOk: fAll || L.validTime(tStart.text)
     readonly property bool endOk: fAll || (L.validTime(tEnd.text) && L.mins(tEnd.text) > L.mins(tStart.text))
     readonly property bool untilOk: tUntil.text === "" || L.validDate(tUntil.text)
-    readonly property bool valid: dateOk && startOk && endOk && untilOk
+    readonly property bool toOk: !fAll || tTo.text === "" || (L.validDate(tTo.text) && dateOk && tTo.text >= fDate)
+    readonly property int span: fAll && dateOk && tTo.text !== "" && L.validDate(tTo.text) ? Math.max(0, L.dayDiff(fDate, tTo.text)) : 0
+    readonly property bool valid: dateOk && startOk && endOk && untilOk && toOk
 
     Component.onCompleted: {
         if (occ) {
@@ -46,6 +52,8 @@ Rectangle {
             fColor = occ.color || "red"
             fAlert = occ.alert === undefined ? 10 : occ.alert
             tNotes.text = occ.notes || ""
+            fDay = occ.day || ""
+            tTo.text = occ.span > 0 ? L.addDays(occ.date, occ.span) : ""
             const base = Calendar.find(occ.id)
             const r = (base && base.repeat) || { freq: "none" }
             fFreq = r.freq || "none"; fInterval = r.interval || 1
@@ -61,7 +69,7 @@ Rectangle {
     }
 
     function fields() {
-        const f = { title: tTitle.text.trim() || "(no title)", allDay: fAll, color: fColor, notes: tNotes.text, alert: fAlert }
+        const f = { title: tTitle.text.trim() || "(no title)", allDay: fAll, color: fColor, notes: tNotes.text, alert: fAlert, day: fDay, span: span }
         if (fAll) { f.start = undefined; f.end = undefined } else { f.start = tStart.text; f.end = tEnd.text }
         return f
     }
@@ -89,6 +97,12 @@ Rectangle {
             Calendar.add(Object.assign(f, { date: fDate, repeat: { freq: "none" } }))
         }
         done()
+    }
+    function preset(kind) {
+        fAll = true; fAlert = -1; tTo.text = ""
+        if (kind === "birthday") { fFreq = "yearly"; fInterval = 1; tUntil.text = ""; fDay = ""; fColor = "magenta" }
+        else { fFreq = "none"; fDay = "off"; fColor = "green" }
+        if (!tTitle.text.trim()) tTitle.text = kind === "birthday" ? "Birthday" : "Time off"
     }
     function del() {
         if (isNew) return done()
@@ -165,6 +179,14 @@ Rectangle {
                 Chip { label: "all events"; on: ed.scope === "all"; onClicked: ed.scope = "all" }
             }
 
+            Row {
+                visible: ed.isNew
+                spacing: 6
+                Lbl { anchors.verticalCenter: parent.verticalCenter; text: "quick"; rightPadding: 6 }
+                Chip { label: "birthday"; onClicked: ed.preset("birthday") }
+                Chip { label: "time off"; onClicked: ed.preset("off") }
+            }
+
             Field { id: tTitle; width: parent.width; hint: "Title"; input.font.pixelSize: 16; height: 40 }
 
             Row {
@@ -183,6 +205,11 @@ Rectangle {
                     spacing: 4; visible: !ed.fAll
                     Lbl { text: "end" }
                     Field { id: tEnd; width: 80; bad: !ed.endOk }
+                }
+                Column {
+                    spacing: 4; visible: ed.fAll
+                    Lbl { text: "to" }
+                    Field { id: tTo; width: 130; hint: "same day"; bad: !ed.toOk }
                 }
                 Column {
                     spacing: 4
@@ -227,6 +254,17 @@ Rectangle {
                             label: modelData; on: ed.fDays.includes(index)
                             onClicked: ed.fDays = ed.fDays.includes(index) ? (ed.fDays.length > 1 ? ed.fDays.filter(d => d !== index) : ed.fDays) : [...ed.fDays, index]
                         }
+                    }
+                }
+            }
+            Column {
+                spacing: 6
+                Lbl { text: "my day" }
+                Row {
+                    spacing: 6
+                    Repeater {
+                        model: ed.dayOpts
+                        Chip { required property var modelData; label: modelData[1]; on: ed.fDay === modelData[0]; onClicked: ed.fDay = modelData[0] }
                     }
                 }
             }

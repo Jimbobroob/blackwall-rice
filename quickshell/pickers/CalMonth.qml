@@ -3,7 +3,7 @@ import "../theme"
 import "../services"
 import "../services/calendar-logic.js" as L
 
-// Month grid, weeks start Monday: day number, up to three events as coloured chips, "+N more".
+// Month grid, weeks start Monday: day number, work-day tag (office / home / off), events and holidays as coloured chips, "+N more".
 // Click a day to select it, double-click to open its day view, click a chip to open the event.
 Item {
     id: m
@@ -55,6 +55,19 @@ Item {
                     text: Number(cell.date.slice(8))
                     color: cell.isToday ? Theme.base : (cell.inMonth ? Theme.text : Theme.muted)
                     font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; font.bold: cell.isToday || cell.isSel
+                }
+            }
+            Row {
+                readonly property var st: Calendar.status(cell.date)
+                visible: cell.inMonth
+                anchors { right: parent.right; rightMargin: 8 }
+                y: 12; spacing: 4
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; radius: 3; color: Calendar.statusColor(parent.st.status) }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: parent.st.status
+                    color: parent.st.status === "off" && parent.st.why === "weekend" ? Theme.muted : Calendar.statusColor(parent.st.status)
+                    font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 9; font.letterSpacing: 1
                 }
             }
             TapHandler { onTapped: m.picked(cell.date); onDoubleTapped: m.opened(cell.date) }

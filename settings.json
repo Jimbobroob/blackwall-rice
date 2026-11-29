@@ -40,6 +40,10 @@
     "longitude": -0.1278,
     "refresh_minutes": 15
   },
+  "calendar": {
+    "holidays": "england-and-wales",
+    "work_days": [0, 1, 2, 3, 4]
+  },
   "monitors": {
     "main": {
       "desc": "Microstep MSI G241",
