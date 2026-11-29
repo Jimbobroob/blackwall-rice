@@ -87,7 +87,7 @@ All components read colours from ONE palette file. Never hardcode hex values els
 
 ### Workspaces
 - **Main (HDMI-A-1): workspaces 1–5** (Super+1…5), locked to that monitor.
-- **Side (DP-2): workspaces 6–10** (**Super+Alt+1…5**, changed in R-navbar; was Super+6…9/0), locked to that monitor.
+- **Side (DP-2): workspaces 6–10** (**Ctrl+Alt+1…5**, move a window: Ctrl+Alt+Shift+1…5; R-ctrlalt, was Super+Alt in R-navbar, Super+6…9/0 before), locked to that monitor.
 
 ### Volume OSD
 - A **thin** volume bar on the **main monitor, just above the bottom bar**.

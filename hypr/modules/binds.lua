@@ -91,14 +91,14 @@ return function(rice)
         hl.dispatch(hl.dsp.exec_cmd("qs ipc call switcher commit"))
     end, { release = true, ignore_mods = true, non_consuming = true, transparent = true })
 
-    -- Workspaces: 1-5 main (Super+1..5), 6-10 side (Super+Alt+1..5). Shift moves the window instead.
+    -- Workspaces: 1-5 main (Super+1..5), 6-10 side (Ctrl+Alt+1..5). Shift moves the window instead.
     -- Monitor locking is in monitors.lua.
     for i = 1, 5 do
         local k = tostring(i)
         hl.bind(key(k),                       hl.dsp.focus({ workspace = i }))
         hl.bind(key("SHIFT + " .. k),         hl.dsp.window.move({ workspace = i }))
-        hl.bind(key("ALT + " .. k),           hl.dsp.focus({ workspace = i + 5 }))
-        hl.bind(key("ALT + SHIFT + " .. k),  hl.dsp.window.move({ workspace = i + 5 }))
+        hl.bind("CTRL + ALT + " .. k,         hl.dsp.focus({ workspace = i + 5 }))
+        hl.bind("CTRL + ALT + SHIFT + " .. k, hl.dsp.window.move({ workspace = i + 5 }))
     end
 
     -- Quick panel on the right of the main monitor (quickshell/menus/QuickPanel.qml)
