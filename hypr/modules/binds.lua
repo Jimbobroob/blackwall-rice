@@ -100,12 +100,15 @@ return function(rice)
         hl.bind(key("ALT + SHIFT + " .. k),  hl.dsp.window.move({ workspace = i + 5 }))
     end
 
+    -- Emoji / kaomoji / symbols picker (quickshell/pickers/Charms.qml)
+    hl.bind(key("period"), hl.dsp.exec_cmd("qs ipc call picker charms"))
+
     -- System
     hl.bind(key("L"), hl.dsp.exec_cmd("hyprlock"))
     hl.bind("Print", hl.dsp.exec_cmd([[grim -g "$(slurp)" - | swappy -f -]]))
     hl.bind(key("SHIFT + S"), hl.dsp.exec_cmd("~/.config/hypr/scripts/snip.sh"))
     -- Clipboard history: rofi picker themed from the palette (scripts/clippick.sh).
-    hl.bind(key("SHIFT + V"), hl.dsp.exec_cmd(rice.dir .. "/scripts/clippick.sh"))
+    hl.bind(key("SHIFT + V"), hl.dsp.exec_cmd("qs ipc call picker clip"))
 
     -- Media keys
     local media = { locked = true, repeating = true }

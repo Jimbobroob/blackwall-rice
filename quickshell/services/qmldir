@@ -13,3 +13,4 @@ singleton Players 1.0 Players.qml
 singleton Timers 1.0 Timers.qml
 singleton Reminders 1.0 Reminders.qml
 singleton SwitcherState 1.0 SwitcherState.qml
+singleton PickerState 1.0 PickerState.qml

@@ -8,6 +8,7 @@ import "osd"
 import "notifications"
 import "widgets"
 import "side"
+import "pickers"
 import "menus"
 import "services"
 import "fx"
@@ -33,10 +34,13 @@ ShellRoot {
             LazyLoader { active: scope.role === "main"; Launcher { screen: scope.modelData } }
             LazyLoader { active: scope.role === "main"; Switcher { screen: scope.modelData } }
             LazyLoader { active: scope.role === "main"; VolumeOsd { screen: scope.modelData } }
+            LazyLoader { active: scope.role === "main"; Charms { screen: scope.modelData } }
+            LazyLoader { active: scope.role === "main"; Clip { screen: scope.modelData } }
             LazyLoader { active: scope.notifHost; NotificationPopups { screen: scope.modelData } }
 
             LazyLoader { active: scope.role === "side"; SideBar { screen: scope.modelData } }
             LazyLoader { active: scope.role === "side"; TopDrawer { screen: scope.modelData } }
+            LazyLoader { active: scope.role === "side"; Cal { screen: scope.modelData } }
             LazyLoader { active: scope.role === "side"; PowerMenu { screen: scope.modelData } }
             LazyLoader { active: scope.role === "side"; HistoryPanel { screen: scope.modelData } }
 

@@ -42,7 +42,8 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 | `Super + L` | Lock screen |
 | `Print` | Screenshot an area, then edit it in swappy |
 | `Super + Shift + S` | Snip: drag a region or click a window, then edit it in swappy |
-| `Super + Shift + V` | Clipboard history: searchable list of everything you've copied (text and images), Enter copies the entry, Esc cancels. Themed rofi (`hypr/scripts/clippick.sh`) |
+| `Super + Shift + V` | Clipboard history (Quickshell, centre of main monitor): list on the left, full entry on the right. Type to search, Tab cycles all / text / links / images, ↑↓ move, Enter pastes it into the window you came from, Delete removes the entry, Esc cancels. Old rofi picker: `hypr/scripts/clippick.sh` (unused) |
+| `Super + .` | Emoji / kaomoji / symbols picker (centre of main monitor). Type to search, Tab changes section, arrows move, Enter copies (paste with Ctrl+V), Esc closes |
 
 ## Media keys
 | Keys | Action |
@@ -87,3 +88,4 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-11-07: game mode (fullscreen on main) also parks the side monitor at -6000x0 so the cursor cannot leave the game; it returns to 0x0 afterwards. No binds changed.
 - 2026-11-29 (refine): side-monitor workspaces moved from `Super + 6…9`/`0` to `Super + Alt + 1…5`; moving a window there is `Super + Alt + Shift + 1…5`. `Super + Shift + 6…0` removed.
 - 2026-11-29 (refine): side-monitor workspace binds use `Super + Alt` instead of `Super + Ctrl` (`Super + Alt + 1…5` go, `Super + Alt + Shift + 1…5` move).
+- 2026-11-29 (refine): added `Super + .` (emoji / kaomoji / symbols picker). `Super + Shift + V` now opens the Quickshell clipboard picker instead of rofi. The side bar clock opens a calendar + timer panel on click (mouse only).
