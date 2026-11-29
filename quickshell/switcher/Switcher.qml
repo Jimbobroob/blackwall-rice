@@ -54,7 +54,7 @@ PanelWindow {
         anchors.fill: parent
         color: Theme.surface
         border.width: 1
-        border.color: Theme.red
+        border.color: Settings.popBorder
         radius: Settings.radius
         opacity: SwitcherState.open ? 1 : 0
         scale: SwitcherState.open ? 1 : 0.97
@@ -62,7 +62,7 @@ PanelWindow {
         Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
 
         // red corner tick
-        Rectangle { x: Settings.radius; width: 28; height: 3; color: Theme.red }
+        Rectangle { visible: Settings.tick; x: Settings.radius; width: 28; height: 3; color: Theme.red }
         Scanlines {}
 
         Item {

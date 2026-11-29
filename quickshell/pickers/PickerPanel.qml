@@ -43,7 +43,7 @@ PanelWindow {
         anchors.fill: parent
         color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Math.min(1, Settings.panelAlpha + 0.25))
         border.width: 1
-        border.color: Theme.red
+        border.color: Settings.popBorder
         radius: Settings.radius
         opacity: win.shown ? 1 : 0
         scale: win.shown ? 1 : 0.97
@@ -51,7 +51,7 @@ PanelWindow {
         Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
 
         // red corner tick, same as the launcher
-        Rectangle { x: Settings.radius; width: 28; height: 3; color: Theme.red; z: 5 }
+        Rectangle { visible: Settings.tick; x: Settings.radius; width: 28; height: 3; color: Theme.red; z: 5 }
         Scanlines {}
     }
 }

@@ -45,11 +45,11 @@ PanelWindow {
         id: card
         anchors.fill: parent
         color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, Math.min(1, Settings.panelAlpha + 0.25))
-        border { width: 1; color: Theme.red }
+        border { width: 1; color: Settings.popBorder }
         radius: Settings.radius
         opacity: win.shown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
-        Rectangle { x: Settings.radius; width: 28; height: 3; color: Theme.red; z: 5 }
+        Rectangle { visible: Settings.tick; x: Settings.radius; width: 28; height: 3; color: Theme.red; z: 5 }
         Scanlines {}
 
         FocusScope {

@@ -83,7 +83,7 @@ Scope {
                 width: parent.width; height: parent.height + radius
                 radius: Settings.radius
                 color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, Settings.panelAlpha)
-                border.width: 1; border.color: Theme.red_dim
+                border.width: 1; border.color: Settings.borderColor
             }
 
             Row {
@@ -101,7 +101,7 @@ Scope {
                         width: label.implicitWidth + 28; height: 26
                         radius: Settings.radiusSmall
                         color: active ? Theme.red : Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, Settings.panelAlpha)
-                        border.width: 1; border.color: active ? Theme.red : Theme.red_dim
+                        border.width: 1; border.color: active ? Theme.red : Settings.borderColor
                         Behavior on color { ColorAnimation { duration: 120 } }
                         Text {
                             id: label

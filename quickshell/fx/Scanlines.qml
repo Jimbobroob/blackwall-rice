@@ -9,6 +9,6 @@ ShaderEffect {
     property size size: Qt.size(width, height)
     property real pitch: Settings.glitch.scan_pitch
     property real alpha: Settings.glitch.scan_alpha
-    visible: alpha > 0
+    visible: alpha > 0 && Settings.scanlines
     fragmentShader: Qt.resolvedUrl("scan.frag.qsb")
 }

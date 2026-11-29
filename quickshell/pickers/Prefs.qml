@@ -21,10 +21,11 @@ PickerPanel {
     // kind: pick (opts are JSON values, labels optional) | slider (from/to/step, unit) | toggle
     readonly property var sections: [
         { name: "look", items: [
+            { label: "panel style", kind: "pick", path: "look.style", opts: ["classic", "polished"] },
             { label: "glitch effects", kind: "pick", path: "glitch_level", opts: ["subtle", "medium", "heavy"] },
-            { label: "card + bar opacity", kind: "slider", path: "look.glass.card_opacity", from: 0.3, to: 1, step: 0.05, digits: 2 },
+            { label: "card + bar opacity", kind: "slider", path: "@card_opacity", from: 0.3, to: 1, step: 0.05, digits: 2 },
             { label: "terminal opacity", kind: "slider", path: "look.glass.terminal_opacity", from: 0.3, to: 1, step: 0.02, digits: 2 },
-            { label: "corner radius", kind: "slider", path: "look.radius", from: 0, to: 24, step: 2, digits: 0 },
+            { label: "panel corner radius", kind: "slider", path: "@radius", from: 0, to: 44, step: 2, digits: 0 },
             { label: "neovim transparent", kind: "toggle", path: "look.nvim_transparent" } ] },
         { name: "bar", items: [
             { label: "main bar auto-hides", kind: "toggle", path: "bar.main_autohide" },
@@ -37,13 +38,22 @@ PickerPanel {
 
     // local values shown while a change is on its way to disk; cleared when Settings reloads
     property var pending: ({})
+    // "@name" = the value of the active panel style (polished keeps its own; classic is the plain look.* values)
+    function real(path) {
+        if (!path.startsWith("@")) return path
+        const polished = lookup("look.style") === "polished"
+        const n = path.slice(1)
+        return polished ? "look.styles.polished." + n : (n === "card_opacity" ? "look.glass.card_opacity" : "look." + n)
+    }
     function lookup(path) {
+        path = real(path)
         if (path in pending) return pending[path]
         let n = Settings.data
         for (const k of path.split(".")) { if (n === undefined || n === null) return undefined; n = n[k] }
         return n
     }
     function change(path, v) {
+        path = real(path)
         const p = Object.assign({}, pending)
         p[path] = v
         pending = p

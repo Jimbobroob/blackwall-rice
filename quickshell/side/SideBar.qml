@@ -38,7 +38,7 @@ PanelWindow {
         Rectangle {
             anchors { top: parent.top; bottom: parent.bottom; right: parent.right }
             width: 1
-            color: Theme.red_dim
+            color: Settings.borderColor
         }
         WheelHandler {
             onWheel: e => {

@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import "../theme"
 
 // Live view of ~/source/rices/blackwall-rice/settings.json (via theme/settings.json). Edits apply without a restart.
 Singleton {
@@ -28,11 +29,23 @@ Singleton {
     readonly property var bar: data.bar
     // active glitch profile (settings.json -> glitch_level picks one of glitch_levels)
     readonly property var glitch: (data.glitch_levels && data.glitch_levels[data.glitch_level]) || ({ pop_ms: 0, strength: 0, scan_alpha: 0, scan_pitch: 3, ws_ms: 0, ws_intensity: 0 })
-    // fill opacity shared by widget cards and both bars (settings.json -> look.glass.card_opacity)
-    readonly property real panelAlpha: data.look && data.look.glass && data.look.glass.card_opacity !== undefined ? data.look.glass.card_opacity : 0.65
-    // corner radius for everything (settings.json -> look.radius); small = chips, buttons, bars
-    readonly property int radius: data.look ? data.look.radius : 12
-    readonly property int radiusSmall: Math.round(radius / 2)
+    // Panel style (settings.json -> look.style picks one of look.styles: "classic" = the original look, "polished" =
+    // near-solid cards, big radius, quiet borders, no scanlines). Anything a style leaves out falls back to the
+    // plain look.* values, so "classic" is also what you get with no styles at all.
+    readonly property string styleName: data.look && data.look.style ? data.look.style : "classic"
+    readonly property var st: (data.look && data.look.styles && data.look.styles[styleName]) || ({})
+    readonly property bool polished: styleName === "polished"
+    // fill opacity shared by widget cards and both bars (style card_opacity, else look.glass.card_opacity)
+    readonly property real panelAlpha: st.card_opacity !== undefined ? st.card_opacity : (data.look && data.look.glass && data.look.glass.card_opacity !== undefined ? data.look.glass.card_opacity : 0.65)
+    // panel corner radius (style radius, else look.radius; Hyprland window rounding always uses look.radius); small = chips, buttons, bars
+    readonly property int radius: st.radius !== undefined ? st.radius : (data.look ? data.look.radius : 12)
+    readonly property int radiusSmall: st.radius_small !== undefined ? st.radius_small : Math.round(radius / 2)
+    readonly property int pad: st.pad !== undefined ? st.pad : 18          // inner padding of cards
+    readonly property bool tick: st.tick !== undefined ? st.tick : true     // small red tick on panel edges
+    readonly property bool scanlines: st.scanlines !== undefined ? st.scanlines : true
+    readonly property color borderColor: st.border === "overlay" ? Theme.overlay : Theme.red_dim   // resting panel border
+    readonly property color popBorder: st.border === "overlay" ? Theme.overlay : Theme.red         // border of popups (launcher, pickers)
+    readonly property color titleColor: st.title === "muted" ? Theme.muted : Theme.red             // small card titles
     // side widgets that exist so far
     readonly property var sideWidgetIds: ["clock", "calendar", "weather", "spotify", "discord", "sysstats", "network", "cava"]
 

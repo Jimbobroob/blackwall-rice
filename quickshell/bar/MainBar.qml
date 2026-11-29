@@ -54,7 +54,7 @@ PanelWindow {
         radius: Math.min(Settings.radius, height / 2)
         color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, Settings.panelAlpha)
         border.width: 1
-        border.color: Theme.red_dim
+        border.color: Settings.borderColor
     }
 
     // left: workspaces

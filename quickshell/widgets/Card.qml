@@ -9,7 +9,7 @@ Rectangle {
     id: root
     property string title: ""
     default property alias content: holder.data
-    property int pad: 18
+    property int pad: Settings.pad
     // true: the widget takes mouse input (WidgetHost drops its click-through mask)
     property bool interactive: false
     // no panel at all: just the content floating on the wallpaper
@@ -20,15 +20,15 @@ Rectangle {
     // plain translucent panel; opacity is settings.json -> look.glass.card_opacity
     color: bare ? "transparent" : Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, Settings.panelAlpha)
     border.width: bare ? 0 : 1
-    border.color: Theme.red_dim
+    border.color: Settings.borderColor
     radius: Settings.radius
 
-    Rectangle { visible: !root.bare; x: Settings.radius; width: 28; height: 2; color: Theme.red }
+    Rectangle { visible: !root.bare && Settings.tick; x: Settings.radius; width: 28; height: 2; color: Theme.red }
     Text {
         visible: root.title !== ""
         x: root.pad; y: 12
         text: root.title.toUpperCase()
-        color: Theme.red
+        color: Settings.titleColor
         font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; font.letterSpacing: 2
     }
     Scanlines { visible: !root.bare }

@@ -178,6 +178,21 @@
   },
   "look": {
     "radius": 12,
+    "style": "polished",
+    "styles": {
+      "_note": "look.style picks one of these; anything a style leaves out falls back to the plain look.* values, so classic (empty) is the original look. radius/radius_small/pad in px; border/title: overlay|muted (classic: red_dim / red); tick = small red mark on panel edges",
+      "classic": {},
+      "polished": {
+        "card_opacity": 0.92,
+        "radius": 28,
+        "radius_small": 16,
+        "pad": 24,
+        "tick": false,
+        "scanlines": false,
+        "border": "overlay",
+        "title": "muted"
+      }
+    },
     "glass": {
       "terminal_opacity": 0.82,
       "blur_size": 4,

@@ -55,7 +55,7 @@ PanelWindow {
         anchors.fill: parent
         color: Theme.surface
         border.width: 1
-        border.color: Theme.red_dim
+        border.color: Settings.borderColor
         radius: Settings.radius
         opacity: UiState.powerOpen ? 1 : 0
         x: UiState.powerOpen ? 0 : -16

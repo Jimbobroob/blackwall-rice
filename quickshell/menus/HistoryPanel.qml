@@ -44,7 +44,7 @@ PanelWindow {
         anchors.fill: parent
         color: Theme.surface
         border.width: 1
-        border.color: Theme.red_dim
+        border.color: Settings.borderColor
         radius: Settings.radius
         opacity: UiState.historyOpen ? 1 : 0
         x: UiState.historyOpen ? 0 : -16
@@ -70,7 +70,7 @@ PanelWindow {
                 width: clearText.implicitWidth + 20; height: 24
                 radius: Settings.radiusSmall
                 color: clearHover.hovered ? Theme.red : "transparent"
-                border.width: 1; border.color: Theme.red_dim
+                border.width: 1; border.color: Settings.borderColor
                 Text {
                     id: clearText
                     anchors.centerIn: parent

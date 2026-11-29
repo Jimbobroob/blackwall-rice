@@ -96,7 +96,7 @@ Card {
             width: 132; height: 132
             radius: Settings.radius / 2
             color: Theme.overlay
-            border.width: 1; border.color: Theme.red_dim
+            border.width: 1; border.color: Settings.borderColor
             clip: true
             Image {
                 anchors.fill: parent

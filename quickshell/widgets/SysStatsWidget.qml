@@ -19,7 +19,7 @@ Card {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Math.round(parent.value) + "%"
             color: Theme.text
-            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12
+            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: Settings.polished ? 16 : 12
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
