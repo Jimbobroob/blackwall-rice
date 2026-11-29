@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
 import Quickshell.Io
+import Quickshell.Bluetooth
 import "../theme"
 import "../services"
 import "../widgets"
@@ -262,6 +263,8 @@ PanelWindow {
             property string kind: ""
             icon: kind === "ethernet" ? "󰈀" : kind === "wifi" ? "󰖩" : "󰖪"
             iconColor: kind === "" ? Theme.red : Theme.text
+            lit: UiState.netOpen && UiState.netList === "wifi"
+            onClicked: UiState.toggleNet("wifi")
 
             Process {
                 id: poll
@@ -281,6 +284,17 @@ PanelWindow {
                 }
             }
             Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: poll.running = true }
+        }
+
+        // bluetooth: opens the Wi-Fi / Bluetooth popup on its device list
+        BarButton {
+            width: parent.width
+            readonly property bool on: Bluetooth.defaultAdapter ? Bluetooth.defaultAdapter.enabled : false
+            readonly property bool linked: Bluetooth.devices.values.some(d => d.connected)
+            icon: on ? "󰂯" : "󰂲"
+            iconColor: linked ? Theme.red : Theme.text
+            lit: UiState.netOpen && UiState.netList === "bt"
+            onClicked: UiState.toggleNet("bt")
         }
 
         BarDivider { width: parent.width }

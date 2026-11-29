@@ -8,6 +8,7 @@ return function(rice)
     hl.bind(key("B"), hl.dsp.exec_cmd("firefox"))
     hl.bind(key("Return"), hl.dsp.exec_cmd("qs ipc call launcher toggle"))
     hl.bind(key("W"), hl.dsp.exec_cmd("qs ipc call side widgets"))
+    hl.bind(key("SHIFT + W"), hl.dsp.exec_cmd("qs ipc call side deck"))
     hl.bind(key("D"), function() rice.toggle_app("discord") end)
 
     -- Windows

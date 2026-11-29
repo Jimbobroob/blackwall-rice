@@ -42,6 +42,8 @@ ShellRoot {
             LazyLoader { active: scope.role === "side"; SideBar { screen: scope.modelData } }
             LazyLoader { active: scope.role === "side"; TopDrawer { screen: scope.modelData } }
             LazyLoader { active: scope.role === "side"; Cal { screen: scope.modelData } }
+            LazyLoader { active: scope.role === "side"; NetMenu { screen: scope.modelData } }
+            LazyLoader { active: scope.role === "side"; BottomDeck { screen: scope.modelData } }
             LazyLoader { active: scope.role === "side"; PowerMenu { screen: scope.modelData } }
             LazyLoader { active: scope.role === "side"; HistoryPanel { screen: scope.modelData } }
 

@@ -16,6 +16,7 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 | Keys | Action |
 |---|---|
 | `Super + W` | Pin the top widget drawer open/closed (also the button under the launcher in the side bar); hovering the top-centre of the side monitor opens it too; clicking a tab pins it on that tab (click the pinned tab again to unpin) |
+| `Super + Shift + W` | Pin the bottom deck open/closed (clock, weather, CPU/GPU/RAM, network, now playing; side monitor). Hovering the bottom-centre of the side monitor opens it too |
 | `Super + Q` | Close window (Spotify / Vesktop: quit the app, they otherwise stay in the tray) |
 | `Super + F` | Fullscreen |
 | `Super + V` | Toggle floating |
@@ -91,3 +92,4 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-11-29 (refine): side-monitor workspace binds use `Super + Alt` instead of `Super + Ctrl` (`Super + Alt + 1…5` go, `Super + Alt + Shift + 1…5` move).
 - 2026-11-29 (refine): added `Super + .` (emoji / kaomoji / symbols picker). `Super + Shift + V` now opens the Quickshell clipboard picker instead of rofi. The side bar clock opens a calendar + timer panel on click (mouse only).
 - 2026-11-29 (refine): added `Super + I` (settings panel).
+- 2026-11-29 (refine): added `Super + Shift + W` (bottom deck on the side monitor). The side bar's network and new Bluetooth buttons open the Wi-Fi / Bluetooth popup (mouse only).
