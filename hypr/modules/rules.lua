@@ -1,5 +1,8 @@
 -- Window rules.
 return function(rice)
+    -- Snip overlay shows a frozen frame: it must appear and vanish instantly (no fade into a recording).
+    hl.layer_rule({ name = "snip-no-anim", match = { namespace = "rice-snip.*" }, no_anim = true })
+
     hl.window_rule({
         name  = "suppress-maximize",
         match = { class = ".*" },

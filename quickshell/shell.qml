@@ -9,6 +9,7 @@ import "notifications"
 import "widgets"
 import "side"
 import "pickers"
+import "snip"
 import "menus"
 import "services"
 import "fx"
@@ -18,6 +19,9 @@ import "fx"
 ShellRoot {
     // touch Reminders at start so due reminders fire even if the drawer is never opened
     readonly property int reminderCount: Reminders.items.length
+
+    // snip toolbar: one instance, picks the focused monitor when opened
+    Snip {}
 
     Variants {
         model: Quickshell.screens

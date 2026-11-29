@@ -179,6 +179,16 @@ PanelWindow {
         anchors { bottom: pill.bottom; bottomMargin: 6; left: pill.left; right: pill.right; rightMargin: 1 }
         spacing: 2
 
+        // screen recording (snip toolbar): lit while recording, click stops it
+        BarButton {
+            visible: SnipState.recording
+            width: parent.width
+            icon: "󰑋"
+            label: "REC"
+            lit: true
+            onClicked: SnipState.stop()
+        }
+
         // GPU temp
         BarButton {
             width: parent.width

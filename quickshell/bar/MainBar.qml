@@ -107,6 +107,16 @@ PanelWindow {
     Row {
         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
         spacing: 16
+        // recording (snip toolbar): click or the snip key stops it
+        Text {
+            visible: SnipState.recording
+            anchors.verticalCenter: parent.verticalCenter
+            text: "● REC"
+            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: win.fontSize; font.bold: true
+            color: Theme.red
+            SequentialAnimation on opacity { running: SnipState.recording; loops: Animation.Infinite; NumberAnimation { to: 0.35; duration: 600 } NumberAnimation { to: 1; duration: 600 } }
+            TapHandler { onTapped: SnipState.stop() }
+        }
         NowPlaying {}
         Volume {}
         Network {}
