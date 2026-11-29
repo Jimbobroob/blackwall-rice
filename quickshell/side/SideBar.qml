@@ -10,13 +10,13 @@ import "../theme"
 import "../services"
 import "../widgets"
 
-// Vertical bar on the left edge of the side monitor: a floating pill (inset from the edge).
+// Vertical bar on the left edge of the side monitor: a docked strip flush with the screen edge.
 // launcher | ws 6-10 | window title | clock | GPU temp | updates | tray | mic | volume | network | bell | power
 PanelWindow {
     id: win
 
     anchors { left: true; top: true; bottom: true }
-    implicitWidth: 58
+    implicitWidth: 44
     color: "transparent"
     WlrLayershell.namespace: "rice-sidebar"
 
@@ -29,14 +29,17 @@ PanelWindow {
     SystemClock { id: clock; precision: SystemClock.Minutes }
     readonly property bool h12: Settings.clock.format === "12h"
 
-    // floating pill, same translucent card style as everything else; wheel over it steps through the side workspaces
+    // docked strip, same translucent style as the cards, thin red line on the inner side; wheel over it steps through the side workspaces
     Rectangle {
         id: pill
-        x: 8; y: 8
-        width: 44; height: parent.height - 16
-        radius: Settings.radius
+        x: 0; y: 0
+        width: parent.width; height: parent.height
         color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, Settings.panelAlpha)
-        border { width: 1; color: Theme.red_dim }
+        Rectangle {
+            anchors { top: parent.top; bottom: parent.bottom; right: parent.right }
+            width: 1
+            color: Theme.red_dim
+        }
         WheelHandler {
             onWheel: e => {
                 const ids = Settings.monitors.side.workspaces
@@ -96,7 +99,7 @@ PanelWindow {
     // top: launcher + workspaces
     Column {
         id: topCol
-        anchors { top: pill.top; topMargin: 8; left: pill.left; right: pill.right }
+        anchors { top: pill.top; topMargin: 6; left: pill.left; right: pill.right; rightMargin: 1 }
         spacing: 4
 
         BarButton {
@@ -123,7 +126,7 @@ PanelWindow {
                 readonly property var hw: Hyprland.workspaces.values.find(w => w.id === modelData)
                 readonly property bool active: win.mon && win.mon.activeWorkspace && win.mon.activeWorkspace.id === modelData
                 readonly property bool occupied: !!(hw && hw.toplevels && hw.toplevels.values.length > 0)
-                x: 10
+                x: 9
                 width: 24; height: 24
                 radius: Settings.radiusSmall
                 color: active ? Theme.red : (wsHover.hovered ? Theme.overlay : "transparent")
@@ -145,7 +148,7 @@ PanelWindow {
 
     // bottom: status + system buttons
     Column {
-        anchors { bottom: pill.bottom; bottomMargin: 8; left: pill.left; right: pill.right }
+        anchors { bottom: pill.bottom; bottomMargin: 6; left: pill.left; right: pill.right; rightMargin: 1 }
         spacing: 2
 
         // GPU temp
