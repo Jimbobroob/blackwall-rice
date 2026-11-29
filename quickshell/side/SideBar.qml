@@ -34,7 +34,7 @@ PanelWindow {
         id: pill
         x: 8; y: 8
         width: 44; height: parent.height - 16
-        radius: width / 2
+        radius: Settings.radius
         color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, Settings.panelAlpha)
         border { width: 1; color: Theme.red_dim }
         WheelHandler {

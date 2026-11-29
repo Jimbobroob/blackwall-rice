@@ -32,9 +32,9 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 | Keys | Action |
 |---|---|
 | `Super + 1…5` | Go to workspace 1–5 (main monitor) |
-| `Super + Ctrl + 1…5` | Go to workspace 6–10 (side monitor): `Super + Ctrl + 1` = 6 … `Super + Ctrl + 5` = 10 |
+| `Super + Alt + 1…5` | Go to workspace 6–10 (side monitor): `Super + Alt + 1` = 6 … `Super + Alt + 5` = 10 |
 | `Super + Shift + 1…5` | Move focused window to workspace 1–5 |
-| `Super + Ctrl + Shift + 1…5` | Move focused window to workspace 6–10 |
+| `Super + Alt + Shift + 1…5` | Move focused window to workspace 6–10 |
 
 ## System
 | Keys | Action |
@@ -85,4 +85,5 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-11-05: in game mode (fullscreen on main) focus is click-only (`follow_mouse = 2`) so the cursor slipping onto the side monitor can't steal keys from a game. No binds changed.
 - 2026-11-07: window rule `finals-on-main` sends THE FINALS (`steam_app_2073850`) to workspace 1 on the main monitor, wherever it launches. No binds changed.
 - 2026-11-07: game mode (fullscreen on main) also parks the side monitor at -6000x0 so the cursor cannot leave the game; it returns to 0x0 afterwards. No binds changed.
-- 2026-11-29 (refine): side-monitor workspaces moved from `Super + 6…9`/`0` to `Super + Ctrl + 1…5`; moving a window there is `Super + Ctrl + Shift + 1…5`. `Super + Shift + 6…0` removed.
+- 2026-11-29 (refine): side-monitor workspaces moved from `Super + 6…9`/`0` to `Super + Alt + 1…5`; moving a window there is `Super + Alt + Shift + 1…5`. `Super + Shift + 6…0` removed.
+- 2026-11-29 (refine): side-monitor workspace binds use `Super + Alt` instead of `Super + Ctrl` (`Super + Alt + 1…5` go, `Super + Alt + Shift + 1…5` move).
