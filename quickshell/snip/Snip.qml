@@ -140,6 +140,7 @@ Scope {
                 else if (e.key === Qt.Key_Tab) root.mode = (root.mode + 1) % 4
                 else if (e.key === Qt.Key_Backtab) root.mode = (root.mode + 3) % 4
                 else if (e.key === Qt.Key_T) root.delay = (root.delay + 1) % 3
+                else if (e.key === Qt.Key_A) SnipState.recAudio = !SnipState.recAudio
                 else return
                 e.accepted = true
             }
@@ -323,6 +324,13 @@ Scope {
                         on: root.delay > 0
                         onClicked: root.delay = (root.delay + 1) % 3
                     }
+                    // desktop audio in recordings; only matters in record mode
+                    Chip {
+                        visible: root.mode === 3
+                        text: SnipState.recAudio ? "sound" : "muted"
+                        on: SnipState.recAudio
+                        onClicked: SnipState.recAudio = !SnipState.recAudio
+                    }
                 }
                 Pill {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -330,7 +338,8 @@ Scope {
                     pad: 16
                     spacing: 22
                     Repeater {
-                        model: ["drag region", "space window", "tab mode", "t timer", "↵ capture", "esc cancel"]
+                        model: root.mode === 3 ? ["drag area", "tab mode", "t timer", "a sound", "↵ record", "esc cancel"]
+                                              : ["drag region", "space window", "tab mode", "t timer", "↵ capture", "esc cancel"]
                         Lbl { required property string modelData; anchors.verticalCenter: parent.verticalCenter; text: modelData; font.pixelSize: 10 }
                     }
                 }
