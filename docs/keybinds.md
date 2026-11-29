@@ -95,3 +95,4 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-11-29 (refine): added `Super + I` (settings panel).
 - 2026-11-29 (refine): added `Super + Shift + W` (bottom deck on the side monitor). The side bar's network and new Bluetooth buttons open the Wi-Fi / Bluetooth popup (mouse only).
 - 2026-11-29 (refine): added `Super + A` (quick panel on the main monitor). The main monitor's bottom bar is switched off (`bar.main_enabled`), so nothing there shows workspaces or the clock any more.
+- 2026-11-29 (refine): the calendar panel (click the side bar clock) has its own keys while open: `←/→` previous/next, `T` today, `D`/`W`/`M` day/week/month view, `N` new event, `Space` timer start/pause, `Esc` closes (cancels the editor first). No Hyprland binds changed.

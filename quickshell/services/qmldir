@@ -14,3 +14,4 @@ singleton Timers 1.0 Timers.qml
 singleton Reminders 1.0 Reminders.qml
 singleton SwitcherState 1.0 SwitcherState.qml
 singleton PickerState 1.0 PickerState.qml
+singleton Calendar 1.0 Calendar.qml

@@ -123,3 +123,4 @@ _(Claude ticks steps here as they are done, e.g. `- [x] P1.2 install.sh + rollba
 - [x] R-popups (user request) Wi-Fi/Bluetooth popup (side bar network + Bluetooth buttons) and bottom deck (hover bottom edge / Super+Shift+W) on the side monitor.
 - [x] R-quick (user request) Quick panel (Super+A) on the main monitor; main monitor bar removed (bar.main_enabled=false).
 - [x] R-ws10 (user request) side bar lists workspaces 1-10 in two groups, marks the active workspace on both monitors.
+- [x] R-calendar (user request) full local calendar: day/week/month views, events with repeats and alerts, editor, saved to ~/.local/state/rice/calendar.json. Recurrence/layout/alert logic tested with node (tools/test-calendar.js).
