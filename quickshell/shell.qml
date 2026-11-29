@@ -36,6 +36,7 @@ ShellRoot {
             LazyLoader { active: scope.role === "main"; VolumeOsd { screen: scope.modelData } }
             LazyLoader { active: scope.role === "main"; Charms { screen: scope.modelData } }
             LazyLoader { active: scope.role === "main"; Clip { screen: scope.modelData } }
+            LazyLoader { active: scope.role === "main"; Prefs { screen: scope.modelData } }
             LazyLoader { active: scope.notifHost; NotificationPopups { screen: scope.modelData } }
 
             LazyLoader { active: scope.role === "side"; SideBar { screen: scope.modelData } }

@@ -103,6 +103,9 @@ return function(rice)
     -- Emoji / kaomoji / symbols picker (quickshell/pickers/Charms.qml)
     hl.bind(key("period"), hl.dsp.exec_cmd("qs ipc call picker charms"))
 
+    -- Settings panel (quickshell/pickers/Prefs.qml)
+    hl.bind(key("I"), hl.dsp.exec_cmd("qs ipc call picker prefs"))
+
     -- System
     hl.bind(key("L"), hl.dsp.exec_cmd("hyprlock"))
     hl.bind("Print", hl.dsp.exec_cmd([[grim -g "$(slurp)" - | swappy -f -]]))

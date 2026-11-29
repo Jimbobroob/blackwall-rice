@@ -44,6 +44,7 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 | `Super + Shift + S` | Snip: drag a region or click a window, then edit it in swappy |
 | `Super + Shift + V` | Clipboard history (Quickshell, centre of main monitor): list on the left, full entry on the right. Type to search, Tab cycles all / text / links / images, ↑↓ move, Enter pastes it into the window you came from, Delete removes the entry, Esc cancels. Old rofi picker: `hypr/scripts/clippick.sh` (unused) |
 | `Super + .` | Emoji / kaomoji / symbols picker (centre of main monitor). Type to search, Tab changes section, arrows move, Enter copies (paste with Ctrl+V), Esc closes |
+| `Super + I` | Settings panel (centre of main monitor): look (glitch level, card/terminal opacity, corner radius, Neovim transparency), bar (auto-hide, font size), clock format, lock timeout. ↑↓ change section, click or drag to change a value, Esc closes. Writes `settings.json` through `tools/set.py` (rebuilds generated files + reloads Hyprland about half a second after the last change) |
 
 ## Media keys
 | Keys | Action |
@@ -89,3 +90,4 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-11-29 (refine): side-monitor workspaces moved from `Super + 6…9`/`0` to `Super + Alt + 1…5`; moving a window there is `Super + Alt + Shift + 1…5`. `Super + Shift + 6…0` removed.
 - 2026-11-29 (refine): side-monitor workspace binds use `Super + Alt` instead of `Super + Ctrl` (`Super + Alt + 1…5` go, `Super + Alt + Shift + 1…5` move).
 - 2026-11-29 (refine): added `Super + .` (emoji / kaomoji / symbols picker). `Super + Shift + V` now opens the Quickshell clipboard picker instead of rofi. The side bar clock opens a calendar + timer panel on click (mouse only).
+- 2026-11-29 (refine): added `Super + I` (settings panel).
