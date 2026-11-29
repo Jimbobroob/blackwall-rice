@@ -99,6 +99,52 @@ PanelWindow {
         }
     }
 
+    readonly property var activeIds: Hyprland.monitors.values.map(m => m.activeWorkspace ? m.activeWorkspace.id : -1)
+    readonly property int focusedId: Hyprland.focusedMonitor && Hyprland.focusedMonitor.activeWorkspace ? Hyprland.focusedMonitor.activeWorkspace.id : -1
+
+    // one monitor's workspaces as numbered squares
+    component WsGroup: Column {
+        id: grp
+        property var ids: []
+        width: parent.width
+        spacing: 3
+        WheelHandler {
+            onWheel: e => {
+                const act = win.activeIds.find(id => grp.ids.includes(id)) ?? grp.ids[0]
+                const i = grp.ids.indexOf(act)
+                const n = Math.max(0, Math.min(grp.ids.length - 1, i + (e.angleDelta.y > 0 ? -1 : 1)))
+                if (n !== i) Hypr.gotoWorkspace(grp.ids[n])
+            }
+        }
+        Repeater {
+            model: grp.ids
+            delegate: Rectangle {
+                id: ws
+                required property int modelData
+                readonly property var hw: Hyprland.workspaces.values.find(w => w.id === modelData)
+                readonly property bool here: win.focusedId === modelData
+                readonly property bool active: win.activeIds.includes(modelData)
+                readonly property bool occupied: !!(hw && hw.toplevels && hw.toplevels.values.length > 0)
+                x: 10
+                width: 22; height: 22
+                radius: Settings.radiusSmall
+                color: here ? Theme.red : (wsHover.hovered ? Theme.overlay : "transparent")
+                border.width: here ? 0 : 1
+                border.color: active ? Theme.red : (occupied ? Theme.red_dim : Theme.overlay)
+                Behavior on color { ColorAnimation { duration: 80 } }
+                Text {
+                    anchors.centerIn: parent
+                    text: ws.modelData
+                    font.family: "JetBrainsMono Nerd Font"; font.pixelSize: Settings.bar.font_size - 1
+                    font.bold: ws.active
+                    color: ws.here ? Theme.base : (ws.active ? Theme.red : (ws.occupied ? Theme.text : Theme.muted))
+                }
+                HoverHandler { id: wsHover }
+                TapHandler { onTapped: Hypr.gotoWorkspace(ws.modelData) }
+            }
+        }
+    }
+
     // top: launcher + workspaces
     Column {
         id: topCol
@@ -121,32 +167,11 @@ PanelWindow {
 
         BarDivider { width: parent.width }
 
-        Repeater {
-            model: Settings.monitors.side.workspaces
-            delegate: Rectangle {
-                id: ws
-                required property int modelData
-                readonly property var hw: Hyprland.workspaces.values.find(w => w.id === modelData)
-                readonly property bool active: win.mon && win.mon.activeWorkspace && win.mon.activeWorkspace.id === modelData
-                readonly property bool occupied: !!(hw && hw.toplevels && hw.toplevels.values.length > 0)
-                x: 9
-                width: 24; height: 24
-                radius: Settings.radiusSmall
-                color: active ? Theme.red : (wsHover.hovered ? Theme.overlay : "transparent")
-                border.width: active ? 0 : 1
-                border.color: occupied ? Theme.red_dim : Theme.overlay
-                Behavior on color { ColorAnimation { duration: 80 } }
-                Text {
-                    anchors.centerIn: parent
-                    text: ws.modelData
-                    font.family: "JetBrainsMono Nerd Font"; font.pixelSize: Settings.bar.font_size
-                    font.bold: ws.active
-                    color: ws.active ? Theme.base : (ws.occupied ? Theme.text : Theme.muted)
-                }
-                HoverHandler { id: wsHover }
-                TapHandler { onTapped: Hypr.gotoWorkspace(ws.modelData) }
-            }
-        }
+        // workspaces: 1-5 main monitor, divider, 6-10 side monitor. Solid red = active on the monitor you are on,
+        // red outline = active on the other one. The wheel steps through the group under the pointer.
+        WsGroup { ids: Settings.monitors.main.workspaces }
+        BarDivider { width: parent.width; implicitHeight: 7 }
+        WsGroup { ids: Settings.monitors.side.workspaces }
     }
 
     // bottom: status + system buttons
