@@ -3,7 +3,7 @@
 return function(rice)
     rice.apps = {
         -- classes: lowercase; Flatpak builds may report the app id instead of the short name.
-        discord = { classes = { "vesktop", "dev.vencord.vesktop" }, cmd = "flatpak run dev.vencord.Vesktop" },
+        discord = { classes = { "vesktop", "dev.vencord.vesktop" }, cmd = os.getenv("HOME") .. "/Applications/Vesktop.AppImage" },
     }
 
     local function app_for(window)

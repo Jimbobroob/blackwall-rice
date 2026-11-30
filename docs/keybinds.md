@@ -98,3 +98,5 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-11-29 (refine): `Print` and `Super + Shift + S` now both open the Quickshell snip toolbar (freeze, modes, timer, recording, built-in editor). The old slurp + swappy snip (`hypr/scripts/snip.sh`) is gone.
 - 2026-11-29 (refine): snip toolbar: `A` toggles desktop audio for recordings (record mode only, on by default).
 - 2026-11-30 (refine): side-monitor workspace binds moved from `Ctrl + Alt` to a Caps Lock toggle: with Caps Lock on, `Super + 1…5` goes to workspace 6–10 and `Super + Shift + 1…5` moves a window there. The `Ctrl + Alt` versions are gone.
+- 2026-11-30: keyboard layout is US (`us`) instead of UK. No binds changed, but `Shift + digit` symbols follow the US layout.
+- 2026-11-30: window rule `overwatch-on-main` sends Overwatch (`steam_app_2357570`) to workspace 1 on the main monitor. No binds changed.
