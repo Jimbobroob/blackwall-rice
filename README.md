@@ -37,8 +37,8 @@ Personal values go in `~/.config/blackwall-rice/private.json`, which overrides `
 
 ## Install / rollback
 ```
-~/Source/rices/blackwall-rice/install.sh        # back up current ~/.config entries to ~/rice-old-backup/<timestamp>/, then symlink (see links.txt)
-~/Source/rices/blackwall-rice/rollback.sh       # undo every install, newest first (--last = just the latest)
+~/source/rices/blackwall-rice/install.sh        # back up current ~/.config entries to ~/rice-old-backup/<timestamp>/, then symlink (see links.txt)
+~/source/rices/blackwall-rice/rollback.sh       # undo every install, newest first (--last = just the latest)
 ```
 Nothing is ever deleted: old files are moved to the backup folder.
 

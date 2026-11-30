@@ -8,7 +8,7 @@ palette = "blackwall"
 # Icons need JetBrainsMono Nerd Font.
 #
 # "Bubbles" layout (after oh-my-posh's bubblesextra), Blackwall colours:
-#   (󰉋 ~/Source/rices/blackwall-rice) (main 2) (1.82) (19:32)
+#   (󰉋 ~/source/rices/blackwall-rice) (main 2) (1.82) (19:32)
 #   (󱦟 3s) (✕ 1) (user ❯)
 # Every bubble: dark "overlay" pill, coloured icon/text.
 
