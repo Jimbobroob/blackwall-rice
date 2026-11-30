@@ -32,10 +32,8 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 ## Workspaces
 | Keys | Action |
 |---|---|
-| `Super + 1…5` | Go to workspace 1–5 (main monitor) |
-| `Ctrl + Alt + 1…5` | Go to workspace 6–10 (side monitor): `Ctrl + Alt + 1` = 6 … `Ctrl + Alt + 5` = 10 |
-| `Super + Shift + 1…5` | Move focused window to workspace 1–5 |
-| `Ctrl + Alt + Shift + 1…5` | Move focused window to workspace 6–10 |
+| `Super + 1…5` | Go to workspace 1–5 (main monitor). With Caps Lock **on**, the same keys go to workspace 6–10 (side monitor): `Super + 1` = 6 … `Super + 5` = 10 |
+| `Super + Shift + 1…5` | Move focused window to workspace 1–5 (Caps Lock on: 6–10) |
 
 ## System
 | Keys | Action |
@@ -99,3 +97,4 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-11-29 (refine): side-monitor workspace binds moved from `Super + Alt` to `Ctrl + Alt` (`Ctrl + Alt + 1…5` go, `Ctrl + Alt + Shift + 1…5` move). The `Super + Alt` versions are gone.
 - 2026-11-29 (refine): `Print` and `Super + Shift + S` now both open the Quickshell snip toolbar (freeze, modes, timer, recording, built-in editor). The old slurp + swappy snip (`hypr/scripts/snip.sh`) is gone.
 - 2026-11-29 (refine): snip toolbar: `A` toggles desktop audio for recordings (record mode only, on by default).
+- 2026-11-30 (refine): side-monitor workspace binds moved from `Ctrl + Alt` to a Caps Lock toggle: with Caps Lock on, `Super + 1…5` goes to workspace 6–10 and `Super + Shift + 1…5` moves a window there. The `Ctrl + Alt` versions are gone.

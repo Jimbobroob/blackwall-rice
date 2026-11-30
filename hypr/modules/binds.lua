@@ -91,14 +91,24 @@ return function(rice)
         hl.dispatch(hl.dsp.exec_cmd("qs ipc call switcher commit"))
     end, { release = true, ignore_mods = true, non_consuming = true, transparent = true })
 
-    -- Workspaces: 1-5 main (Super+1..5), 6-10 side (Ctrl+Alt+1..5). Shift moves the window instead.
-    -- Monitor locking is in monitors.lua.
+    -- Workspaces: Super+1..5 = 1-5 (main). With Caps Lock on, the same keys = 6-10 (side).
+    -- Shift moves the window instead. Monitor locking is in monitors.lua.
+    local function caps_on()
+        for _, d in ipairs(hl.get_devices()) do
+            if d.type == "keyboard" and d.caps_lock then return true end
+        end
+        return false
+    end
     for i = 1, 5 do
         local k = tostring(i)
-        hl.bind(key(k),                       hl.dsp.focus({ workspace = i }))
-        hl.bind(key("SHIFT + " .. k),         hl.dsp.window.move({ workspace = i }))
-        hl.bind("CTRL + ALT + " .. k,         hl.dsp.focus({ workspace = i + 5 }))
-        hl.bind("CTRL + ALT + SHIFT + " .. k, hl.dsp.window.move({ workspace = i + 5 }))
+        local function ws() return caps_on() and i + 5 or i end
+        local function go()   hl.dispatch(hl.dsp.focus({ workspace = ws() })) end
+        local function move() hl.dispatch(hl.dsp.window.move({ workspace = ws() })) end
+        -- The CAPS versions catch the press in case the lock counts as a held modifier.
+        hl.bind(key(k), go)
+        hl.bind(key("CAPS + " .. k), go)
+        hl.bind(key("SHIFT + " .. k), move)
+        hl.bind(key("CAPS + SHIFT + " .. k), move)
     end
 
     -- Quick panel on the right of the main monitor (quickshell/menus/QuickPanel.qml)
