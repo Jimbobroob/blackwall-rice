@@ -10,6 +10,7 @@ return function(rice)
     hl.bind(key("W"), hl.dsp.exec_cmd("qs ipc call side widgets"))
     hl.bind(key("SHIFT + W"), hl.dsp.exec_cmd("qs ipc call side deck"))
     hl.bind(key("D"), function() rice.toggle_app("discord") end)
+    hl.bind(key("R"), function() rice.toggle_app("planify") end)
 
     -- Windows
     -- Spotify and Vesktop keep running in the tray after their window closes: quit the app instead.
@@ -119,6 +120,9 @@ return function(rice)
 
     -- Settings panel (quickshell/pickers/Prefs.qml)
     hl.bind(key("I"), hl.dsp.exec_cmd("qs ipc call picker prefs"))
+
+    -- Quick notes popup (quickshell/pickers/Notes.qml)
+    hl.bind(key("N"), hl.dsp.exec_cmd("qs ipc call picker notes"))
 
     -- System
     hl.bind(key("L"), hl.dsp.exec_cmd("hyprlock"))

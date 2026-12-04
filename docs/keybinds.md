@@ -11,6 +11,7 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 | `Super + Enter` | App launcher (Quickshell, centre of main monitor). Esc closes, ↑↓ + Enter. Apps with a bind in this table show it on the far right of their row (`appBinds` in `quickshell/launcher/Launcher.qml`: change it there too if one of these binds changes) |
 | `Alt + 1…8` (launcher open) | Launch that row of the launcher; each row shows its number on the far right, and the numbers follow the current search results |
 | `Super + D` | Show/hide Discord window (always on side monitor) |
+| `Super + R` | Show/hide Planify (to-dos, always on side monitor; starts it if it isn't running) |
 
 ## Windows
 | Keys | Action |
@@ -45,6 +46,7 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 | `Super + Shift + V` | Clipboard history (Quickshell, centre of main monitor): list on the left, full entry on the right. Type to search, Tab cycles all / text / links / images, ↑↓ move, Enter pastes it into the window you came from, Delete removes the entry, Esc cancels. Old rofi picker: `hypr/scripts/clippick.sh` (unused) |
 | `Super + .` | Emoji / kaomoji / symbols picker (centre of main monitor). Type to search, Tab changes section, arrows move, Enter copies (paste with Ctrl+V), Esc closes |
 | `Super + I` | Settings panel (centre of main monitor): look (glitch level, card/terminal opacity, corner radius, Neovim transparency), bar (auto-hide, font size), clock format, lock timeout. ↑↓ change section, click or drag to change a value, Esc closes. Writes `settings.json` through `tools/set.py` (rebuilds generated files + reloads Hyprland about half a second after the last change) |
+| `Super + N` | Quick notes popup (centre of main monitor): grid of notes, newest edit first. Arrows move, Enter opens, `Ctrl + N` new note, `Delete` asks then removes (Enter yes, Esc no), Esc closes. In a note: type (saved as you go), `Ctrl + N` new, Esc back to the grid; a note left empty is dropped |
 
 ## Media keys
 | Keys | Action |
@@ -100,3 +102,4 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-11-30 (refine): side-monitor workspace binds moved from `Ctrl + Alt` to a Caps Lock toggle: with Caps Lock on, `Super + 1…5` goes to workspace 6–10 and `Super + Shift + 1…5` moves a window there. The `Ctrl + Alt` versions are gone.
 - 2026-11-30: keyboard layout is US (`us`) instead of UK. No binds changed, but `Shift + digit` symbols follow the US layout.
 - 2026-11-30: window rule `overwatch-on-main` sends Overwatch (`steam_app_2357570`) to workspace 1 on the main monitor. No binds changed.
+- 2026-12-04 (refine): added `Super + R` (show/hide Planify on the side monitor, like `Super + D`) and `Super + N` (quick notes popup). The launcher shows `Super+R` on Planify's row.

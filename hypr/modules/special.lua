@@ -1,9 +1,10 @@
--- Hidden Discord window living in a special workspace.
--- Super+D shows it on the SIDE monitor (never main), and hides it again.
+-- Hidden Discord and Planify windows, each living in its own special workspace.
+-- Super+D / Super+R show them on the SIDE monitor (never main), and hide them again.
 return function(rice)
     rice.apps = {
         -- classes: lowercase; Flatpak builds may report the app id instead of the short name.
         discord = { classes = { "vesktop", "dev.vencord.vesktop" }, cmd = os.getenv("HOME") .. "/Applications/Vesktop.AppImage" },
+        planify = { classes = { "io.github.alainm23.planify" }, cmd = "flatpak run io.github.alainm23.planify" },
     }
 
     local function app_for(window)
@@ -33,8 +34,26 @@ return function(rice)
 
     -- The window rules in rules.lua catch most windows at open time, but an app can set
     -- its class late, so also catch class changes.
+    -- An app started by a press isn't open yet when the press shows its workspace, so show it again
+    -- once its window turns up (a moment later: at open time it isn't in the workspace yet).
+    local launching
+    local function arrived(window)
+        if not launching or app_for(window) ~= launching then return end
+        local name, address = launching, window.address
+        launching = nil
+        hl.timer(function()
+            local side = rice.monitor("side") or hl.get_active_monitor()
+            hl.dispatch(hl.dsp.focus({ monitor = side.name }))
+            side:set_special_workspace(name)
+            hl.dispatch(hl.dsp.focus({ window = "address:" .. address }))
+        end, { timeout = 100, type = "oneshot" })
+    end
+
+    hl.on("window.open", function(window)
+        if window then park(window); arrived(window) end
+    end)
     hl.on("window.class", function(window)
-        if window then park(window) end
+        if window then park(window); arrived(window) end
     end)
 
     -- On (re)load, tidy any app windows that ended up somewhere else.
@@ -49,6 +68,7 @@ return function(rice)
         for _, mon in ipairs(hl.get_monitors()) do
             local shown = mon.active_special_workspace
             if shown and shown.name == "special:" .. name then
+                launching = nil
                 mon:set_special_workspace(nil)
                 if return_to and return_to ~= mon.name and hl.get_monitor(return_to) then
                     hl.dispatch(hl.dsp.focus({ monitor = return_to }))
@@ -66,6 +86,7 @@ return function(rice)
         end
 
         if #windows_of(name) == 0 then
+            launching = name
             hl.exec_cmd(app.cmd)
         end
         -- Specials open on the focused monitor, so focus the side one first.

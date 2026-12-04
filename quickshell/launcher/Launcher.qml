@@ -36,7 +36,8 @@ PanelWindow {
     readonly property var appBinds: ({
         "kitty": "Super+Space",
         "org.mozilla.firefox": "Super+B",
-        "dev.vencord.Vesktop": "Super+D"
+        "dev.vencord.Vesktop": "Super+D",
+        "io.github.alainm23.planify": "Super+R"
     })
 
     // "remind <when> <text>" turns the launcher into the reminder prompt (services/Reminders.qml)
