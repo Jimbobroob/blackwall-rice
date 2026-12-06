@@ -12,7 +12,7 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 | `Alt + 1…8` (launcher open) | Launch that row of the launcher; each row shows its number on the far right, and the numbers follow the current search results |
 | `Super + D` | Show/hide Discord window (always on side monitor) |
 | `Super + R` | Show/hide Planify (to-dos, always on side monitor; starts it if it isn't running) |
-| `Super + S` | Show/hide Steam (always on side monitor; starts it if it isn't running). Games still open normally |
+| `Super + S` | Show/hide Steam (always on main monitor; starts it if it isn't running). Games still open normally |
 
 ## Windows
 | Keys | Action |
@@ -105,3 +105,4 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-11-30: window rule `overwatch-on-main` sends Overwatch (`steam_app_2357570`) to workspace 1 on the main monitor. No binds changed.
 - 2026-12-04 (refine): added `Super + R` (show/hide Planify on the side monitor, like `Super + D`) and `Super + N` (quick notes popup). The launcher shows `Super+R` on Planify's row.
 - 2026-12-06 (refine): added `Super + S` (show/hide Steam on the side monitor, like `Super + D`); Steam autostarts hidden. `Super + Q` on a Steam window quits Steam (`-shutdown`). The launcher shows `Super+S` on Steam's row.
+- 2026-12-06 (refine): `Super + S` now shows Steam on the main monitor instead of the side one.

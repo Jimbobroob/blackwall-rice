@@ -1,12 +1,12 @@
 -- Hidden Discord, Planify and Steam windows, each living in its own special workspace.
--- Super+D / Super+R / Super+S show them on the SIDE monitor (never main), and hide them again.
+-- Super+D / Super+R / Super+S show them on their screen (SIDE unless the app sets `screen`), and hide them again.
 return function(rice)
     rice.apps = {
         -- classes: lowercase; Flatpak builds may report the app id instead of the short name.
         discord = { classes = { "vesktop", "dev.vencord.vesktop" }, cmd = os.getenv("HOME") .. "/Applications/Vesktop.AppImage" },
         planify = { classes = { "io.github.alainm23.planify" }, cmd = "flatpak run io.github.alainm23.planify" },
         -- Games report steam_app_<id>, so only the Steam client's own windows are hidden.
-        steam = { classes = { "steam" }, cmd = "flatpak run com.valvesoftware.Steam" },
+        steam = { classes = { "steam" }, cmd = "flatpak run com.valvesoftware.Steam", screen = "main" },
     }
 
     local function app_for(window)
@@ -44,9 +44,9 @@ return function(rice)
         local name, address = launching, window.address
         launching = nil
         hl.timer(function()
-            local side = rice.monitor("side") or hl.get_active_monitor()
-            hl.dispatch(hl.dsp.focus({ monitor = side.name }))
-            side:set_special_workspace(name)
+            local target = rice.monitor(rice.apps[name].screen or "side") or hl.get_active_monitor()
+            hl.dispatch(hl.dsp.focus({ monitor = target.name }))
+            target:set_special_workspace(name)
             hl.dispatch(hl.dsp.focus({ window = "address:" .. address }))
         end, { timeout = 100, type = "oneshot" })
     end
@@ -91,10 +91,10 @@ return function(rice)
             launching = name
             hl.exec_cmd(app.cmd)
         end
-        -- Specials open on the focused monitor, so focus the side one first.
-        local side = rice.monitor("side") or active
-        hl.dispatch(hl.dsp.focus({ monitor = side.name }))
-        side:set_special_workspace(name)
+        -- Specials open on the focused monitor, so focus the app's screen first.
+        local target = rice.monitor(app.screen or "side") or active
+        hl.dispatch(hl.dsp.focus({ monitor = target.name }))
+        target:set_special_workspace(name)
 
         local win = windows_of(name)[1]
         if win then
@@ -103,7 +103,7 @@ return function(rice)
     end
 
     -- Focus any window by address (the Alt+Tab switcher calls this through hyprctl eval).
-    -- A hidden Discord window is shown on the side monitor first, the same way Super+D does.
+    -- A hidden app window is shown on its screen first, the same way Super+D does.
     function rice.focus_window(address)
         local want = (address or ""):gsub("^0x", "")
         for _, w in ipairs(hl.get_windows()) do
