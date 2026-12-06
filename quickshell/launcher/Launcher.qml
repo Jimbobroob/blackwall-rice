@@ -37,7 +37,8 @@ PanelWindow {
         "kitty": "Super+Space",
         "org.mozilla.firefox": "Super+B",
         "dev.vencord.Vesktop": "Super+D",
-        "io.github.alainm23.planify": "Super+R"
+        "io.github.alainm23.planify": "Super+R",
+        "com.valvesoftware.Steam": "Super+S"
     })
 
     // "remind <when> <text>" turns the launcher into the reminder prompt (services/Reminders.qml)

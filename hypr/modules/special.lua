@@ -1,10 +1,12 @@
--- Hidden Discord and Planify windows, each living in its own special workspace.
--- Super+D / Super+R show them on the SIDE monitor (never main), and hide them again.
+-- Hidden Discord, Planify and Steam windows, each living in its own special workspace.
+-- Super+D / Super+R / Super+S show them on the SIDE monitor (never main), and hide them again.
 return function(rice)
     rice.apps = {
         -- classes: lowercase; Flatpak builds may report the app id instead of the short name.
         discord = { classes = { "vesktop", "dev.vencord.vesktop" }, cmd = os.getenv("HOME") .. "/Applications/Vesktop.AppImage" },
         planify = { classes = { "io.github.alainm23.planify" }, cmd = "flatpak run io.github.alainm23.planify" },
+        -- Games report steam_app_<id>, so only the Steam client's own windows are hidden.
+        steam = { classes = { "steam" }, cmd = "flatpak run com.valvesoftware.Steam" },
     }
 
     local function app_for(window)

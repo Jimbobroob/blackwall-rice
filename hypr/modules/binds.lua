@@ -11,11 +11,14 @@ return function(rice)
     hl.bind(key("SHIFT + W"), hl.dsp.exec_cmd("qs ipc call side deck"))
     hl.bind(key("D"), function() rice.toggle_app("discord") end)
     hl.bind(key("R"), function() rice.toggle_app("planify") end)
+    hl.bind(key("S"), function() rice.toggle_app("steam") end)
 
     -- Windows
     -- Spotify and Vesktop keep running in the tray after their window closes: quit the app instead.
     -- Spotify is a flatpak (flatpak kill); Vesktop is the native AppImage (pkill).
-    local quit_apps = { spotify = "flatpak kill com.spotify.Client", vesktop = "pkill -f vesktop.bin", discord = "pkill -f vesktop.bin" }
+    -- Steam is asked to shut down cleanly (it closes its own games and syncs saves).
+    local quit_apps = { spotify = "flatpak kill com.spotify.Client", vesktop = "pkill -f vesktop.bin", discord = "pkill -f vesktop.bin",
+        steam = "flatpak run com.valvesoftware.Steam -shutdown" }
     hl.bind(key("Q"), function()
         local win = hl.get_active_window()
         local app = win and quit_apps[(win.class or ""):lower()]

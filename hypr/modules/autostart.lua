@@ -1,5 +1,5 @@
 -- Autostart (login only, not on reload).
--- Apps: just Vesktop, launched hidden (rules.lua parks it).
+-- Apps: everything in rice.apps (Vesktop, Planify, Steam), launched hidden (rules.lua parks it).
 return function(rice)
     hl.on("hyprland.start", function()
         -- Session plumbing.
