@@ -1,5 +1,5 @@
--- Hidden Discord, Planify and Steam windows, each living in its own special workspace.
--- Super+D / Super+R / Super+S show them on their screen (SIDE unless the app sets `screen`), and hide them again.
+-- Hidden Discord, Planify, Steam and Iotas (notes) windows, each living in its own special workspace.
+-- Super+D / Super+R / Super+S / Super+N show them on their screen (SIDE unless the app sets `screen`), and hide them again.
 return function(rice)
     rice.apps = {
         -- classes: lowercase; Flatpak builds may report the app id instead of the short name.
@@ -7,6 +7,7 @@ return function(rice)
         planify = { classes = { "io.github.alainm23.planify" }, cmd = "flatpak run io.github.alainm23.planify" },
         -- Games report steam_app_<id>, so only the Steam client's own windows are hidden.
         steam = { classes = { "steam" }, cmd = "flatpak run com.valvesoftware.Steam", screen = "main" },
+        notes = { classes = { "org.gnome.world.iotas" }, cmd = "flatpak run org.gnome.World.Iotas", screen = "main" },
     }
 
     local function app_for(window)

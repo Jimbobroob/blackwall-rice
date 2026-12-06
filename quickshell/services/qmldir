@@ -16,4 +16,3 @@ singleton SwitcherState 1.0 SwitcherState.qml
 singleton PickerState 1.0 PickerState.qml
 singleton Calendar 1.0 Calendar.qml
 singleton SnipState 1.0 SnipState.qml
-singleton QuickNotes 1.0 QuickNotes.qml

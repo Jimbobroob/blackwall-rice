@@ -47,7 +47,7 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 | `Super + Shift + V` | Clipboard history (Quickshell, centre of main monitor): list on the left, full entry on the right. Type to search, Tab cycles all / text / links / images, ↑↓ move, Enter pastes it into the window you came from, Delete removes the entry, Esc cancels. Old rofi picker: `hypr/scripts/clippick.sh` (unused) |
 | `Super + .` | Emoji / kaomoji / symbols picker (centre of main monitor). Type to search, Tab changes section, arrows move, Enter copies (paste with Ctrl+V), Esc closes |
 | `Super + I` | Settings panel (centre of main monitor): look (glitch level, card/terminal opacity, corner radius, Neovim transparency), bar (auto-hide, font size), clock format, lock timeout. ↑↓ change section, click or drag to change a value, Esc closes. Writes `settings.json` through `tools/set.py` (rebuilds generated files + reloads Hyprland about half a second after the last change) |
-| `Super + N` | Quick notes popup (centre of main monitor): grid of notes, newest edit first. Arrows move, Enter opens, `Ctrl + N` new note, `Delete` asks then removes (Enter yes, Esc no), Esc closes. In a note: type (saved as you go), `Ctrl + N` new, Esc back to the grid; a note left empty is dropped |
+| `Super + N` | Show/hide Iotas notes (always on main monitor; starts it if it isn't running). Inside Iotas its own keys apply (`Ctrl + N` new note, `Ctrl + F` search) |
 
 ## Media keys
 | Keys | Action |
@@ -106,3 +106,4 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-12-04 (refine): added `Super + R` (show/hide Planify on the side monitor, like `Super + D`) and `Super + N` (quick notes popup). The launcher shows `Super+R` on Planify's row.
 - 2026-12-06 (refine): added `Super + S` (show/hide Steam on the side monitor, like `Super + D`); Steam autostarts hidden. `Super + Q` on a Steam window quits Steam (`-shutdown`). The launcher shows `Super+S` on Steam's row.
 - 2026-12-06 (refine): `Super + S` now shows Steam on the main monitor instead of the side one.
+- 2026-12-06 (refine): `Super + N` now shows/hides Iotas (Flatpak notes app) on the main monitor, like `Super + S`. The Quickshell quick notes popup is gone. The launcher shows `Super+N` on Iotas's row.

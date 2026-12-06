@@ -50,7 +50,7 @@ return function(rice)
         no_shadow = true,
     })
 
-    -- Discord, Planify and Steam always open hidden in their special workspaces.
+    -- Discord, Planify, Steam and Iotas always open hidden in their special workspaces.
     for name, app in pairs(rice.apps) do
         hl.window_rule({
             name  = "hide-" .. name,
