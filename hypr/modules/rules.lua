@@ -22,21 +22,13 @@ return function(rice)
         idle_inhibit = "fullscreen",
     })
 
-    -- THE FINALS (Steam app 2073850) always opens on the main monitor (1080p 144 Hz), whichever
-    -- monitor has focus when it launches. Otherwise it lands on the side monitor, where game mode
-    -- doesn't apply and the cursor slips off the game window.
+    -- Every Steam game (class steam_app_<id>) opens on workspace 1 of the main monitor (1080p 144 Hz),
+    -- whichever monitor has focus when it launches. Elsewhere game mode doesn't apply and the cursor
+    -- slips off the game. `monitor` makes it open there directly; the workspace alone once left a
+    -- fullscreen game at the side monitor's 1440p size.
     hl.window_rule({
-        name  = "finals-on-main",
-        match = { class = "^steam_app_2073850$" },
-        workspace = tostring(rice.settings.monitors.main.workspaces[1]),
-    })
-
-    -- Overwatch (Steam app 2357570): always open on the main monitor. It runs in gamescope (Steam
-    -- launch option, 1920x1080@144) and the window keeps the steam_app class. `monitor` makes it open
-    -- there directly; the workspace rule alone left it fullscreen at the side monitor's 1440p size.
-    hl.window_rule({
-        name  = "overwatch-on-main",
-        match = { class = "^steam_app_2357570$" },
+        name  = "games-on-main",
+        match = { class = "^steam_app_.*$" },
         monitor = "desc:" .. rice.settings.monitors.main.desc,
         workspace = tostring(rice.settings.monitors.main.workspaces[1]),
     })

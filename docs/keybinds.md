@@ -24,7 +24,7 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 | `Super + V` | Toggle floating |
 | `Super + ← ↑ → ↓` | Move focus |
 | `Super + Shift + ← ↑ → ↓` | Move the focused window that way: swaps with the window there (they trade places and sizes). If there's none on the workspace that way, the split flips instead (e.g. two stacked + `→` = side by side, this one on the right). Alone on a workspace: swaps with the other monitor's window |
-| `Super + Tab` | Throw focused window to the other monitor |
+| `Super + Tab` | Throw focused window to the other monitor (does nothing on Discord, Steam, Planify or Iotas: they stay in their hidden workspace) |
 | `Alt + Tab` | Window switcher: live previews of every open window on both monitors (hidden Discord too), most recent first. Hold Alt and tap Tab to step (`Alt + Shift + Tab` goes back), let go of Alt to switch. While open: arrows / mouse move, Enter or click picks, Esc cancels |
 | `Super + Left-drag` | Move window |
 | `Super + Right-drag` | Resize window |
@@ -107,3 +107,4 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-12-06 (refine): added `Super + S` (show/hide Steam on the side monitor, like `Super + D`); Steam autostarts hidden. `Super + Q` on a Steam window quits Steam (`-shutdown`). The launcher shows `Super+S` on Steam's row.
 - 2026-12-06 (refine): `Super + S` now shows Steam on the main monitor instead of the side one.
 - 2026-12-06 (refine): `Super + N` now shows/hides Iotas (Flatpak notes app) on the main monitor, like `Super + S`. The Quickshell quick notes popup is gone. The launcher shows `Super+N` on Iotas's row.
+- 2026-12-06 (refine): `Super + Tab` no longer moves the hidden apps (Discord, Steam, Planify, Iotas). Window rule `games-on-main` sends every Steam game (`steam_app_*`) to workspace 1 on the main monitor, replacing the THE FINALS and Overwatch rules.

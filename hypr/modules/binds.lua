@@ -69,9 +69,12 @@ return function(rice)
     hl.bind(key("mouse:273"), hl.dsp.window.resize(), { mouse = true })
 
     -- Throw the focused window to the other monitor's current workspace.
+    -- Hidden apps (Discord, Planify, Steam, Iotas) stay put: moving them out of their special workspace breaks the toggle.
     hl.bind(key("Tab"), function()
         local win = hl.get_active_window()
         if not win or not win.monitor then return end
+        local ws = win.workspace and win.workspace.name or ""
+        if rice.apps[(ws:gsub("^special:", ""))] then return end
         for _, mon in ipairs(hl.get_monitors()) do
             if mon.name ~= win.monitor.name then
                 hl.dispatch(hl.dsp.window.move({ monitor = mon.name, follow = true }))
