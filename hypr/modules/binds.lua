@@ -61,9 +61,106 @@ return function(rice)
         win = hl.get_active_window()
         if win and neighbour(win, dir) then hl.dispatch(hl.dsp.window.swap({ direction = dir })) end
     end
+    -- Super+Ctrl+arrow: the workspace's two halves trade places, whole (left/right for ←→, top/bottom
+    -- for ↑↓), each keeping its windows and layout. Dwindle can only swap a whole branch with swapsplit,
+    -- run from a window that is that branch on its own; so pick the biggest window spanning the full
+    -- height (or width). With no such window (e.g. two stacks side by side) the halves are mirrored by
+    -- swapping matching windows pairwise.
+    local function flip(dir)
+        local win = hl.get_active_window()
+        if not win or win.floating or not win.workspace then return end
+        local horiz = dir == "left" or dir == "right"
+        -- p = position along the swap axis, s = size along it; q/t = the same across it
+        local function box(w)
+            if horiz then return w.at.x, w.size.x, w.at.y, w.size.y end
+            return w.at.y, w.size.y, w.at.x, w.size.x
+        end
+        local tiles = {}
+        for _, o in ipairs(hl.get_workspace_windows(win.workspace.id)) do
+            if not o.floating then tiles[#tiles + 1] = o end
+        end
+        if #tiles < 2 then return end
+        local tol, lo, hi = 8, math.huge, -math.huge
+        for _, o in ipairs(tiles) do
+            local _, _, q, t = box(o)
+            lo, hi = math.min(lo, q), math.max(hi, q + t)
+        end
+        local function back() hl.dispatch(hl.dsp.focus({ window = "address:" .. win.address })) end
+
+        local first, last = math.huge, -math.huge
+        for _, o in ipairs(tiles) do
+            local p, s = box(o)
+            first, last = math.min(first, p), math.max(last, p + s)
+        end
+        local best -- spans the full height (width) and sits at the left/right (top/bottom) edge
+        for _, o in ipairs(tiles) do
+            local p, s, q, t = box(o)
+            if q <= lo + tol and q + t >= hi - tol and (p <= first + tol or p + s >= last - tol)
+                and (not best or s > select(2, box(best))) then best = o end
+        end
+        if best then
+            -- swapsplit keeps the split line where it was, so move the ratio (first half's share x2)
+            -- to the mirror of the old one: each half keeps its own size. Measured before the swap.
+            local bp, was = box(best)
+            local a, b = math.huge, -math.huge
+            for _, o in ipairs(tiles) do
+                if o.address ~= best.address then
+                    local p, s = box(o)
+                    a, b = math.min(a, p), math.max(b, p + s)
+                end
+            end
+            local before = bp < a and was or (b - a) -- size of the half that comes first now
+            local after = was + (b - a) - before   -- ...and of the one that will come first
+            -- the split's box = both halves + the gap between them + the outer border on each side
+            local g = math.max(a, bp) - math.min(b, bp + was)
+            local border = tonumber(hl.get_config("general.border_size")) or 2
+            local delta = 2 * (after - before) / (was + (b - a) + g + 2 * border)
+            hl.dispatch(hl.dsp.focus({ window = "address:" .. best.address }))
+            hl.dispatch(hl.dsp.layout("swapsplit"))
+            if math.abs(delta) > 0.01 then hl.dispatch(hl.dsp.layout(string.format("splitratio %.5f", delta))) end
+            return back()
+        end
+
+        -- No full-span window: find a line no window crosses, then swap mirrored pairs across it.
+        local cut
+        for _, o in ipairs(tiles) do
+            local p = box(o)
+            local a, b = 0, 0
+            for _, w in ipairs(tiles) do
+                local wp, ws = box(w)
+                if wp + ws <= p + tol then a = a + 1 elseif wp >= p - tol then b = b + 1 end
+            end
+            if a > 0 and a + b == #tiles then cut = p break end
+        end
+        if not cut then return end
+        local pairs_, used = {}, {}
+        for _, o in ipairs(tiles) do
+            local op, _, oq, ot = box(o)
+            if op < cut - tol then
+                local match
+                for _, w in ipairs(tiles) do
+                    local wp, _, wq, wt = box(w)
+                    if not used[w.address] and wp >= cut - tol and math.abs(wq - oq) <= tol and math.abs(wt - ot) <= tol then
+                        match = w break
+                    end
+                end
+                if not match then return end -- halves differ inside: leave it alone
+                used[match.address] = true
+                pairs_[#pairs_ + 1] = { o, match }
+            end
+        end
+        if #pairs_ * 2 ~= #tiles then return end
+        for _, pr in ipairs(pairs_) do
+            hl.dispatch(hl.dsp.focus({ window = "address:" .. pr[1].address }))
+            hl.dispatch(hl.dsp.window.swap({ target = "address:" .. pr[2].address }))
+        end
+        back()
+    end
+    rice.flip = flip -- also reachable from `hyprctl eval 'rice.flip("left")'`
     for _, dir in ipairs({ "left", "right", "up", "down" }) do
         hl.bind(key(dir), hl.dsp.focus({ direction = dir }))
         hl.bind(key("SHIFT + " .. dir), function() shift(dir) end)
+        hl.bind(key("CTRL + " .. dir), function() flip(dir) end)
     end
     hl.bind(key("mouse:272"), hl.dsp.window.drag(),   { mouse = true })
     hl.bind(key("mouse:273"), hl.dsp.window.resize(), { mouse = true })
