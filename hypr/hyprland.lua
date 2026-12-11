@@ -25,6 +25,6 @@ end
 -- Global so scripts/widgets can call helpers, e.g. hyprctl eval 'rice.toggle_app("discord")'
 _G.rice = rice
 
-for _, name in ipairs({ "env", "monitors", "look", "input", "special", "rules", "layouts", "binds", "gamemode", "autostart" }) do
+for _, name in ipairs({ "env", "monitors", "look", "input", "special", "rules", "binds", "gamemode", "autostart" }) do
     dofile(dir .. "/modules/" .. name .. ".lua")(rice)
 end
