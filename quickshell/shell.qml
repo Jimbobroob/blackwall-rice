@@ -22,6 +22,8 @@ ShellRoot {
 
     // snip toolbar: one instance, picks the focused monitor when opened
     Snip {}
+    // window style label (Super+Ctrl+Space): one instance, moves to the monitor it's shown on
+    LayoutOsd {}
 
     Variants {
         model: Quickshell.screens

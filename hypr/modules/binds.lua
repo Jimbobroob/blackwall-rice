@@ -157,10 +157,27 @@ return function(rice)
         back()
     end
     rice.flip = flip -- also reachable from `hyprctl eval 'rice.flip("left")'`
+
+    -- Super+Ctrl+arrow = the workspace style's own move (styles: layouts.lua).
+    local style_keys = {
+        dwindle   = flip,
+        master    = { left = "swapwithmaster", right = "swapwithmaster", up = "rollprev", down = "rollnext" },
+        scrolling = { left = "colresize -0.1", right = "colresize +0.1" },
+        monocle   = { left = "cycleprev", right = "cyclenext", up = "cycleprev", down = "cyclenext" },
+    }
+    local function style_move(dir)
+        local keys = style_keys[rice.layout_of()]
+        if type(keys) == "function" then return keys(dir) end
+        if keys and keys[dir] then hl.dispatch(hl.dsp.layout(keys[dir])) end
+    end
+    rice.style_move = style_move
+    hl.bind(key("CTRL + Space"), function() rice.cycle_layout(1) end)
+    hl.bind(key("CTRL + SHIFT + Space"), function() rice.cycle_layout(-1) end)
+
     for _, dir in ipairs({ "left", "right", "up", "down" }) do
         hl.bind(key(dir), hl.dsp.focus({ direction = dir }))
         hl.bind(key("SHIFT + " .. dir), function() shift(dir) end)
-        hl.bind(key("CTRL + " .. dir), function() flip(dir) end)
+        hl.bind(key("CTRL + " .. dir), function() style_move(dir) end)
     end
     hl.bind(key("mouse:272"), hl.dsp.window.drag(),   { mouse = true })
     hl.bind(key("mouse:273"), hl.dsp.window.resize(), { mouse = true })
