@@ -191,6 +191,7 @@ All components read colours from ONE palette file. Never hardcode hex values els
 - **Game mode affects the main monitor only**: blur/animations/borders are switched off per-window (window rules) for windows on HDMI-A-1, because Hyprland's global blur/animation switches would also hit the side monitor.
 - **starship installed via COPR** (`atim/starship`). Spotify and Vesktop installed as Flatpaks.
 - **Monitors are matched by description** (`desc:`), not port name, so they survive the KVM renaming ports.
+- **Main is the XWayland primary output** (R-xprimary), so Proton games call it "Display 1" and open on it at 144 Hz. Set at login and whenever a monitor comes back (`rice.xwayland_primary()` in monitors.lua).
 - Until phase 2's Quickshell launcher exists, `Super+Space` and clipboard history temporarily use rofi.
 
 #### Details Claude chose during phase 1 (not discussed in grilling, all changeable)

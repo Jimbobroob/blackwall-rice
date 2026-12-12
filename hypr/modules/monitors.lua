@@ -32,8 +32,18 @@ return function(rice)
         end
     end
 
+    -- Proton/Wine games call the XWayland primary output "Display 1", and with none set they
+    -- pick the screen at 0x0 (side). Mark main as primary so games default to it at 144 Hz.
+    function rice.xwayland_primary()
+        local mon = rice.monitor("main")
+        if mon then hl.exec_cmd("xrandr --output " .. mon.name .. " --primary") end
+    end
+
     hl.on("monitor.added", function()
         -- Give the new output a moment to finish configuring.
-        hl.timer(rehome, { timeout = 500, type = "oneshot" })
+        hl.timer(function()
+            rehome()
+            rice.xwayland_primary()
+        end, { timeout = 500, type = "oneshot" })
     end)
 end

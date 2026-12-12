@@ -10,6 +10,8 @@ return function(rice)
         hl.exec_cmd("hyprpaper -c " .. rice.dir .. "/generated/hyprpaper.conf")
         hl.exec_cmd("qs")
         hl.exec_cmd(rice.dir .. "/scripts/clipwatch.sh")
+        -- XWayland needs a moment to come up before xrandr can reach it.
+        hl.timer(rice.xwayland_primary, { timeout = 2000, type = "oneshot" })
 
         for _, app in pairs(rice.apps) do
             hl.exec_cmd(app.cmd)
