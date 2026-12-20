@@ -22,13 +22,14 @@ return function(rice)
         idle_inhibit = "fullscreen",
     })
 
-    -- Every Steam game (class steam_app_<id>) opens on workspace 1 of the main monitor (1080p 144 Hz),
+    -- Every Steam game (class steam_app_<id>, plus native Linux CS2 whose class is just `cs2`) opens on
+    -- workspace 1 of the main monitor (1080p 144 Hz),
     -- whichever monitor has focus when it launches. Elsewhere game mode doesn't apply and the cursor
     -- slips off the game. `monitor` makes it open there directly; the workspace alone once left a
     -- fullscreen game at the side monitor's 1440p size.
     hl.window_rule({
         name  = "games-on-main",
-        match = { class = "^steam_app_.*$" },
+        match = { class = "^(steam_app_.*|cs2)$" },
         monitor = "desc:" .. rice.settings.monitors.main.desc,
         workspace = tostring(rice.settings.monitors.main.workspaces[1]),
     })
