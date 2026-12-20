@@ -6,7 +6,7 @@ import "../theme"
 import "../services"
 
 // Clipboard history (cliphist): list on the left, the selected entry in full on the right.
-// Super+Shift+V -> `qs ipc call picker clip`. Type to search, Tab cycles all/text/links/images,
+// Super+Ctrl+V -> `qs ipc call picker clip`. Type to search, Tab cycles all/text/links/images,
 // arrows move, Enter copies and pastes into the window you came from, Delete drops the entry, Esc closes.
 PickerPanel {
     id: root

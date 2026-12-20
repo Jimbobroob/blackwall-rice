@@ -230,8 +230,8 @@ return function(rice)
     -- Snip toolbar (quickshell/snip/Snip.qml); while recording, the same keys stop the recording.
     hl.bind("Print", hl.dsp.exec_cmd("qs ipc call snip open"))
     hl.bind(key("SHIFT + S"), hl.dsp.exec_cmd("qs ipc call snip open"))
-    -- Clipboard history: rofi picker themed from the palette (scripts/clippick.sh).
-    hl.bind(key("SHIFT + V"), hl.dsp.exec_cmd("qs ipc call picker clip"))
+    -- Clipboard history picker (quickshell/pickers/Clip.qml).
+    hl.bind(key("CTRL + V"), hl.dsp.exec_cmd("qs ipc call picker clip"))
 
     -- Media keys
     local media = { locked = true, repeating = true }
