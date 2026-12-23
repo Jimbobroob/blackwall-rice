@@ -15,7 +15,7 @@ Singleton {
         clock: { format: "24h", main_style: "digital", side_style: "analog" },
         weather: { latitude: 51.5, longitude: -0.13, temperature_unit: "C", wind_unit: "mph", refresh_minutes: 15 },
         calendar: { holidays: "england-and-wales", work_days: [0, 1, 2, 3, 4] },
-        monitors: { main: { desc: "", output: "HDMI-A-1", workspaces: [1, 2, 3, 4, 5] },
+        monitors: { main: { desc: "", output: "DP-1", workspaces: [1, 2, 3, 4, 5] },
                     side: { desc: "", output: "DP-2", workspaces: [6, 7, 8, 9, 10] } },
         bar: { main_height: 28, font_size: 12 },
         launcher: { width: 640, max_results: 8 },

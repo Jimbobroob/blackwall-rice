@@ -1,5 +1,5 @@
 -- Monitors + workspace locking, KVM-safe.
--- Side (1440p) on the left at 0x0, main (1080p 144 Hz) on the right, 360px down.
+-- Side (1440p) on the left at 0x0, main (1440p 240 Hz OLED) on the right, 50px down.
 -- Workspaces 1-5 live on main, 6-10 on side.
 return function(rice)
     local mons = rice.settings.monitors
@@ -33,7 +33,7 @@ return function(rice)
     end
 
     -- Proton/Wine games call the XWayland primary output "Display 1", and with none set they
-    -- pick the screen at 0x0 (side). Mark main as primary so games default to it at 144 Hz.
+    -- pick the screen at 0x0 (side). Mark main as primary so games default to it at 240 Hz.
     function rice.xwayland_primary()
         local mon = rice.monitor("main")
         if mon then hl.exec_cmd("xrandr --output " .. mon.name .. " --primary") end

@@ -46,10 +46,10 @@
   },
   "monitors": {
     "main": {
-      "desc": "Microstep MSI G241",
-      "output": "HDMI-A-1",
-      "mode": "1920x1080@144",
-      "position": "2560x360",
+      "desc": "AOC Q27G4ZDR",
+      "output": "DP-1",
+      "mode": "2560x1440@240",
+      "position": "2560x50",
       "workspaces": [
         1,
         2,
@@ -214,6 +214,7 @@
   },
   "lock": {
     "idle_minutes": 60,
+    "screen_off_minutes": 5,
     "grace_seconds": 0
   },
   "wallpaper": {

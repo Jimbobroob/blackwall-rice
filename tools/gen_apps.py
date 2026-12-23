@@ -521,7 +521,7 @@ label {{
 general {{
     lock_cmd = pidof hyprlock || hyprlock
     before_sleep_cmd = loginctl lock-session
-    after_sleep_cmd = hyprctl dispatch dpms on
+    after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({{ action = "on" }})'
     # Respect idle inhibitors (fullscreen games/video, browsers playing video).
     ignore_dbus_inhibit = false
     ignore_systemd_inhibit = false
@@ -530,6 +530,13 @@ general {{
 listener {{
     timeout = {settings['lock']['idle_minutes'] * 60}
     on-timeout = loginctl lock-session
+}}
+
+# Screens off when idle (OLED burn-in).
+listener {{
+    timeout = {settings['lock']['screen_off_minutes'] * 60}
+    on-timeout = hyprctl dispatch 'hl.dsp.dpms({{ action = "off" }})'
+    on-resume = hyprctl dispatch 'hl.dsp.dpms({{ action = "on" }})'
 }}
 """
     write("hypridle.conf", idle)

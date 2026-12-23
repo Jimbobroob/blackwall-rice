@@ -23,7 +23,7 @@ _Started: 2026-10-30_
 ### Monitors
 | Output | Panel | Mode | Connection | Role |
 |---|---|---|---|---|
-| HDMI-A-1 | 1920×1080 | 144 Hz | PC → DP → KVM → HDMI → monitor | **MAIN**: gaming + everything active |
+| DP-1 | AOC Q27G4ZDR 27" QD-OLED 2560×1440 | 240 Hz | DisplayPort | **MAIN**: gaming + everything active |
 | DP-2 | iiyama PL3270Q 32" 2560×1440 | 60 Hz | HDMI through the KVM | **SIDE**: Discord / Spotify "watcher" screen |
 
 Both monitors go through a KVM switch. The rice must handle monitors disappearing/reappearing when the KVM switches.
@@ -43,7 +43,7 @@ Both monitors go through a KVM switch. The rice must handle monitors disappearin
 - **Fresh start.** Configs are written from scratch. Existing configs (`rumda`, the `*.backup.*` dirs from 2026-10-29) are reference only.
 
 ### Monitor layout
-- Physical layout matches Hyprland: **1440p (DP-2) on the LEFT**, **1080p 144 Hz (HDMI-A-1) on the RIGHT**, offset 360px down.
+- Physical layout matches Hyprland: **1440p (DP-2) on the LEFT**, **1440p 240 Hz OLED (DP-1) on the RIGHT**, offset 50px down.
 
 ### Aesthetic
 - **Darker cyberpunk.** Reference: Cyberpunk: Edgerunners riot scene, but **darker**.
@@ -75,7 +75,7 @@ All components read colours from ONE palette file. Never hardcode hex values els
 - **Quickshell** runs the bar, all desktop widgets, notifications and the launcher (one tool, one style, GPU shaders for glitch effects, live monitor hotplug for the KVM).
 
 ### Bars
-- **Main monitor (HDMI-A-1): horizontal bar at the BOTTOM**, **sleeker/slimmer** than the side bar. (Changed from "no bar" in round 3.)
+- **Main monitor (DP-1): horizontal bar at the BOTTOM**, **sleeker/slimmer** than the side bar. (Changed from "no bar" in round 3.)
   - Contents (left → right): **workspaces 1–5 | focused window title (centred) | mini now-playing | volume | network | 24h clock**
   - **Hidden completely in game mode.**
 - **Side monitor (DP-2): vertical bar on the LEFT edge.**
@@ -86,7 +86,7 @@ All components read colours from ONE palette file. Never hardcode hex values els
 - **No workspace-switch popup.** The bars are enough.
 
 ### Workspaces
-- **Main (HDMI-A-1): workspaces 1–5** (Super+1…5), locked to that monitor.
+- **Main (DP-1): workspaces 1–5** (Super+1…5), locked to that monitor.
 - **Side (DP-2): workspaces 6–10** (**Ctrl+Alt+1…5**, move a window: Ctrl+Alt+Shift+1…5; R-ctrlalt, was Super+Alt in R-navbar, Super+6…9/0 before), locked to that monitor.
 
 ### Volume OSD
@@ -160,12 +160,12 @@ All components read colours from ONE palette file. Never hardcode hex values els
   - **Super+S** shows/hides the Spotify window. **Super+D** shows/hides the Discord window.
   - Toggled windows **always appear on the SIDE monitor** (over the widgets), never on main, even if main is focused. The same key hides them again.
   - ⚠️ **The Discord voice widget is critical** now that Discord is hidden. Check feasibility first at build time (Discord local RPC with the user's own registered app, or a Vencord plugin exposing voice state).
-- **Main monitor (HDMI-A-1)**: **only time + weather**, styled **differently** from the side monitor.
+- **Main monitor (DP-1)**: **only time + weather**, styled **differently** from the side monitor.
   - Time is **digital, 24h**.
 - **Everything configurable**: clock style (analog/digital), 12h/24h, which widgets appear on which monitor, and their positions must be settings, not hardcoded. The user expects to change these later.
 
 ### Game mode
-- **Automatic** when a game is fullscreen on the **main monitor (HDMI-A-1) only**: blur, animations and borders off. **Notifications are NOT muted** (they show on the side monitor).
+- **Automatic** when a game is fullscreen on the **main monitor (DP-1) only**: blur, animations and borders off. **Notifications are NOT muted** (they show on the side monitor).
 - The **side monitor (DP-2) stays unchanged** during game mode (widgets keep running).
 
 ### Apps
@@ -188,10 +188,10 @@ All components read colours from ONE palette file. Never hardcode hex values els
 ### Phase 1 build decisions (2026-10-30)
 - **Hyprland 0.57 reads Lua only** (`hyprland.lua`), so the Hyprland config is written in Lua.
 - **Keyboard: UK layout only (`gb`).** The old `us,ara` + Super+Space toggle is dropped (Super+Space = launcher).
-- **Game mode affects the main monitor only**: blur/animations/borders are switched off per-window (window rules) for windows on HDMI-A-1, because Hyprland's global blur/animation switches would also hit the side monitor.
+- **Game mode affects the main monitor only**: blur/animations/borders are switched off per-window (window rules) for windows on DP-1, because Hyprland's global blur/animation switches would also hit the side monitor.
 - **starship installed via COPR** (`atim/starship`). Spotify and Vesktop installed as Flatpaks.
 - **Monitors are matched by description** (`desc:`), not port name, so they survive the KVM renaming ports.
-- **Main is the XWayland primary output** (R-xprimary), so Proton games call it "Display 1" and open on it at 144 Hz. Set at login and whenever a monitor comes back (`rice.xwayland_primary()` in monitors.lua).
+- **Main is the XWayland primary output** (R-xprimary), so Proton games call it "Display 1" and open on it at 240 Hz. Set at login and whenever a monitor comes back (`rice.xwayland_primary()` in monitors.lua).
 - Until phase 2's Quickshell launcher exists, `Super+Space` and clipboard history temporarily use rofi.
 
 #### Details Claude chose during phase 1 (not discussed in grilling, all changeable)
@@ -329,3 +329,4 @@ Each phase is started with its slash command in Claude Code: `/rice-phase-1` …
 - **Games and hidden apps** (2026-12-06): every Steam game (`steam_app_*`) opens on workspace 1 of the main monitor (`games-on-main` in `rules.lua`). `Super + Tab` ignores the hidden apps in `rice.apps`; they only move with their own toggle.
 - **Swap halves** (2026-12-11, user request, R-flip): `Super + Ctrl + arrows` swaps the workspace's two halves whole (`rice.flip` in `binds.lua`). Dwindle can only swap a branch with `swapsplit` from a window that is that branch alone, so it uses the biggest window that spans the full height (width) and touches an edge, then moves the split ratio by the mirror amount (split box = both halves + the gap + 2 × border) so each half keeps its width (no drift over repeated swaps). With no such window (two stacks side by side) it swaps mirrored window pairs; if the halves don't match it does nothing. Limit: with three or more windows in one row the tree can't be read from positions, so it may swap only an end pair. Layout stays dwindle; master / scrolling / monocle were shown to the user but not chosen yet.
 - **Native CS2 counts as a game** (2026-12-20, user request, R-cs2): CS2 runs as a Linux app with window class `cs2` (not `steam_app_730`), so `games-on-main` matches `^(steam_app_.*|cs2)$`. It then opens on main workspace 1, game mode fires when it is fullscreen, and the side monitor is parked so the cursor can't fly onto it. CS2's display mode must be Fullscreen (game mode ignores windowed). Fallback if the cursor still escapes: Steam launch option `SDL_VIDEO_DRIVER=wayland %command%` (not set; Valve turned Wayland off by default after issues).
+- **Main monitor is now an OLED** (2026-12-23, user request, R-oled): AOC Q27G4ZDR replaces the MSI G241 (2560x1440@240 at 2560x50; the user sees it sitting ~50px lower than the iiyama). Burn-in care: both screens turn off after `lock.screen_off_minutes` (5) idle minutes, separate from the 60-minute lock; fullscreen windows still inhibit it. `hyprctl dispatch` takes Lua here, so hypridle uses `hl.dsp.dpms({ action = "on" })`. The kimono wallpaper is still 1920x1080, upscaled.
