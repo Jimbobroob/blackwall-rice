@@ -26,6 +26,7 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 | `Super + Shift + ← ↑ → ↓` | Move the focused window that way: swaps with the window there (they trade places and sizes). If there's none on the workspace that way, the split flips instead (e.g. two stacked + `→` = side by side, this one on the right). Alone on a workspace: swaps with the other monitor's window |
 | `Super + Ctrl + ← → ↑ ↓` | Swap the workspace's two halves, whole: `←`/`→` swap left and right, `↑`/`↓` swap top and bottom, whichever window has focus. Each half keeps its windows, their layout and its width (e.g. one tall window on the left + two stacked on the right → the stacked pair goes left, the tall one right). Two stacks side by side swap window by window. Does nothing if the halves can't be told apart (e.g. three different-looking stacks) or there's only one window. Also `hyprctl eval 'rice.flip("left")'` |
 | `Super + Tab` | Throw focused window to the other monitor (does nothing on Discord, Steam, Planify or Iotas: they stay in their hidden workspace) |
+| ``Super + ` `` (key above Tab) | Focus the other monitor (even if it's empty); the pointer goes with it. Press again to come back. Works in game mode too |
 | `Alt + Tab` | Window switcher: live previews of every open window on both monitors (hidden Discord too), most recent first. Hold Alt and tap Tab to step (`Alt + Shift + Tab` goes back), let go of Alt to switch. While open: arrows / mouse move, Enter or click picks, Esc cancels |
 | `Super + Left-drag` | Move window |
 | `Super + Right-drag` | Resize window |
@@ -111,3 +112,4 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-12-06 (refine): `Super + Tab` no longer moves the hidden apps (Discord, Steam, Planify, Iotas). Window rule `games-on-main` sends every Steam game (`steam_app_*`) to workspace 1 on the main monitor, replacing the THE FINALS and Overwatch rules.
 - 2026-12-11 (refine): added `Super + Ctrl + ← → ↑ ↓` (swap the workspace's two halves, whole; dwindle `swapsplit` with the split ratio mirrored so each half keeps its width).
 - 2026-12-20 (refine): clipboard history moved from `Super + Shift + V` to `Super + Ctrl + V`; the old key is unbound.
+- 2026-12-23 (refine): added ``Super + ` `` (focus the other monitor).

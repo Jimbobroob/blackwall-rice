@@ -180,6 +180,18 @@ return function(rice)
         end
     end)
 
+    -- Focus the other monitor (Super+`), even if it is empty. Also works in game mode.
+    local function other_monitor()
+        for _, mon in ipairs(hl.get_monitors()) do
+            if not mon.focused then
+                hl.dispatch(hl.dsp.focus({ monitor = mon.name }))
+                return
+            end
+        end
+    end
+    rice.other_monitor = other_monitor -- also reachable from `hyprctl eval 'rice.other_monitor()'`
+    hl.bind(key("grave"), other_monitor)
+
     -- Alt+Tab window switcher (quickshell/switcher). Hold Alt, tap Tab (Shift+Tab goes back),
     -- let go of Alt to switch. The Alt release only pings Quickshell after an Alt+Tab, and
     -- never swallows the key, so Alt still works normally in games and apps.
