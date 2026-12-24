@@ -1,0 +1,2 @@
+# Rainy 75 keyboard: let the logged-in user reach its VIA interface (lighting panel in blackwall-rice).
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="320f", ATTRS{idProduct}=="5055", TAG+="uaccess"

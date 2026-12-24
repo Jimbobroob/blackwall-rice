@@ -8,6 +8,8 @@ import "../services"
 // Settings panel: Super+I -> `qs ipc call picker prefs`. Sections on the left (↑↓ or click), options on the right
 // (click or drag). A change is written to settings.json by tools/set.py, which rebuilds the generated files and
 // reloads Hyprland about half a second after the last tweak; Quickshell picks the new values up by itself.
+// Some options go straight to the hardware instead: keyboard and mouse lighting (sections with a `device`) through
+// services/Rgb.qml, the main monitor's brightness (oled.brightness) through services/Display.qml.
 PickerPanel {
     id: root
 
@@ -19,6 +21,7 @@ PickerPanel {
 
     property int sec: 0
     // kind: pick (opts are JSON values, labels optional) | slider (from/to/step, unit) | toggle
+    //       step (◀ name ▶ through `names`, value counts from 1) | hue (rainbow bar + "rice red")
     readonly property var sections: [
         { name: "look", items: [
             { label: "panel style", kind: "pick", path: "look.style", opts: ["classic", "polished"] },
@@ -27,15 +30,35 @@ PickerPanel {
             { label: "terminal opacity", kind: "slider", path: "look.glass.terminal_opacity", from: 0.3, to: 1, step: 0.02, digits: 2 },
             { label: "panel corner radius", kind: "slider", path: "@radius", from: 0, to: 44, step: 2, digits: 0 },
             { label: "neovim transparent", kind: "toggle", path: "look.nvim_transparent" } ] },
-        { name: "bar", items: [
+        { name: "bar + clock", items: [
             { label: "main monitor bar", kind: "toggle", path: "bar.main_enabled" },
             { label: "main bar auto-hides", kind: "toggle", path: "bar.main_autohide" },
-            { label: "bar font size", kind: "slider", path: "bar.font_size", from: 10, to: 16, step: 1, digits: 0 } ] },
-        { name: "clock", items: [
-            { label: "format", kind: "pick", path: "clock.format", opts: ["24h", "12h"] } ] },
-        { name: "lock", items: [
-            { label: "lock after idle (min)", kind: "slider", path: "lock.idle_minutes", from: 5, to: 120, step: 5, digits: 0 } ] }
+            { label: "bar font size", kind: "slider", path: "bar.font_size", from: 10, to: 16, step: 1, digits: 0 },
+            { label: "clock format", kind: "pick", path: "clock.format", opts: ["24h", "12h"] } ] },
+        // the timers are hypridle's: tools/set.py restarts it when a lock.* value changes
+        { name: "screen + lock", items: [
+            { label: "main monitor brightness (%)", kind: "slider", path: "oled.brightness", from: 0, to: 100, step: 5, digits: 0 },
+            { label: "screens off after (min)", kind: "slider", path: "lock.screen_off_minutes", from: 1, to: 30, step: 1, digits: 0 },
+            { label: "lock after (min)", kind: "slider", path: "lock.idle_minutes", from: 5, to: 120, step: 5, digits: 0 },
+            { label: "screens off when locked (sec)", kind: "slider", path: "lock.screen_off_locked_seconds", from: 10, to: 120, step: 10, digits: 0 },
+            { label: "screens off even in fullscreen (min)", kind: "slider", path: "lock.screen_off_max_minutes", from: 15, to: 180, step: 15, digits: 0 } ] },
+        { name: "keyboard", device: "kbd", items: [
+            { label: "lights", kind: "toggle", path: "kbd.on" },
+            { label: "effect", kind: "step", path: "kbd.effect", names: Rgb.effects },
+            { label: "brightness", kind: "slider", path: "kbd.brightness", from: 0, to: 9, step: 1, digits: 0 },
+            { label: "speed", kind: "slider", path: "kbd.speed", from: 0, to: 4, step: 1, digits: 0 },
+            { label: "colour (some effects ignore it, solid uses it)", kind: "hue", path: "kbd.h" },
+            { label: "saturation", kind: "slider", path: "kbd.s", from: 0, to: 1, step: 0.02, digits: 2 } ] },
+        { name: "mouse", device: "mouse", items: [
+            { label: "lights", kind: "pick", path: "mouse.mode", opts: ["off", "on", "cycle", "breathing"] },
+            { label: "colour", kind: "hue", path: "mouse.h" },
+            { label: "saturation", kind: "slider", path: "mouse.s", from: 0, to: 1, step: 0.02, digits: 2 },
+            { label: "brightness (cycle, breathing)", kind: "slider", path: "mouse.brightness", from: 5, to: 255, step: 10, digits: 0 } ] }
     ]
+    readonly property string device: sections[sec].device || ""
+    readonly property bool missing: device !== "" && !(device === "kbd" ? Rgb.kbd : Rgb.mouse)
+    readonly property string hwError: device !== "" ? Rgb.error : sections[sec].items.some(i => i.path === "oled.brightness") ? Display.error : ""
+    function isRgb(path) { return path.startsWith("kbd.") || path.startsWith("mouse.") }
 
     // local values shown while a change is on its way to disk; cleared when Settings reloads
     property var pending: ({})
@@ -47,6 +70,8 @@ PickerPanel {
         return polished ? "look.styles.polished." + n : (n === "card_opacity" ? "look.glass.card_opacity" : "look." + n)
     }
     function lookup(path) {
+        if (isRgb(path)) return Rgb.value(path)
+        if (path === "oled.brightness") return Display.main ? Display.main.brightness : undefined
         path = real(path)
         if (path in pending) return pending[path]
         let n = Settings.data
@@ -54,6 +79,8 @@ PickerPanel {
         return n
     }
     function change(path, v) {
+        if (isRgb(path)) { Rgb.set(path, v); return }
+        if (path === "oled.brightness") { Display.setBrightness(v); return }
         path = real(path)
         const p = Object.assign({}, pending)
         p[path] = v
@@ -72,7 +99,7 @@ PickerPanel {
     Process { id: run; onExited: statusT.restart() }
     Timer { id: statusT; interval: 1500 }
 
-    onOpened: { sec = 0; pending = ({}); keys.forceActiveFocus() }
+    onOpened: { sec = 0; pending = ({}); Rgb.refresh(); Display.refresh(); keys.forceActiveFocus() }
 
     FocusScope {
         id: keys
@@ -116,7 +143,15 @@ PickerPanel {
     Rectangle { x: nav.x + nav.width + 10; y: 12; width: 1; height: parent.height - 24 - 24; color: Theme.red_dim }
 
     // options of the selected section
+    Text {
+        visible: root.missing
+        x: nav.x + nav.width + 30; y: 16
+        text: Rgb.loaded ? "not connected" : "reading…"
+        color: Theme.muted
+        font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13
+    }
     Column {
+        visible: !root.missing
         x: nav.x + nav.width + 30; y: 16
         width: parent.width - x - 20
         spacing: 22
@@ -135,9 +170,19 @@ PickerPanel {
                     font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; font.capitalization: Font.AllUppercase; font.letterSpacing: 1.5
                 }
 
+                readonly property bool noOled: modelData.path === "oled.brightness" && !Display.main
+                Text {
+                    visible: opt.noOled
+                    y: 23
+                    text: Display.loaded ? "no answer (check DDC/CI in the monitor's menu)" : "reading…"
+                    color: Theme.muted
+                    font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13
+                }
                 Loader {
+                    visible: !opt.noOled
                     y: 20
-                    sourceComponent: opt.modelData.kind === "pick" ? pickC : opt.modelData.kind === "slider" ? sliderC : toggleC
+                    sourceComponent: opt.modelData.kind === "pick" ? pickC : opt.modelData.kind === "slider" ? sliderC
+                        : opt.modelData.kind === "step" ? stepC : opt.modelData.kind === "hue" ? hueC : toggleC
                 }
 
                 Component {
@@ -181,6 +226,90 @@ PickerPanel {
                         }
                         TapHandler { onTapped: root.change(opt.modelData.path, !opt.val) }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    }
+                }
+
+                Component {
+                    id: stepC
+                    Row {
+                        id: st
+                        spacing: 6
+                        readonly property int count: opt.modelData.names.length
+                        component Arrow: Rectangle {
+                            property int dir: 1
+                            width: 34; height: 26
+                            radius: Settings.radiusSmall
+                            color: ah.hovered ? Theme.overlay : "transparent"
+                            border { width: 1; color: Theme.overlay }
+                            Text {
+                                anchors.centerIn: parent
+                                text: parent.dir > 0 ? "▶" : "◀"
+                                color: Theme.text
+                                font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11
+                            }
+                            TapHandler { onTapped: root.change(opt.modelData.path, (opt.val - 1 + parent.dir + st.count) % st.count + 1) }
+                            HoverHandler { id: ah; cursorShape: Qt.PointingHandCursor }
+                        }
+                        Arrow { dir: -1 }
+                        Text {
+                            width: 150; height: 26
+                            horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                            text: opt.modelData.names[opt.val - 1] || ""
+                            color: Theme.text
+                            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13
+                        }
+                        Arrow { dir: 1 }
+                    }
+                }
+
+                Component {
+                    id: hueC
+                    Item {
+                        id: hu
+                        width: opt.width
+                        height: 26
+                        function setFrom(x) { root.change(opt.modelData.path, Number(Math.max(0, Math.min(1, x / bar.width)).toFixed(3))) }
+                        Rectangle {
+                            id: bar
+                            width: parent.width - 110; height: 8; radius: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: Qt.hsva(0, 1, 1, 1) }
+                                GradientStop { position: 0.167; color: Qt.hsva(0.167, 1, 1, 1) }
+                                GradientStop { position: 0.333; color: Qt.hsva(0.333, 1, 1, 1) }
+                                GradientStop { position: 0.5; color: Qt.hsva(0.5, 1, 1, 1) }
+                                GradientStop { position: 0.667; color: Qt.hsva(0.667, 1, 1, 1) }
+                                GradientStop { position: 0.833; color: Qt.hsva(0.833, 1, 1, 1) }
+                                GradientStop { position: 1.0; color: Qt.hsva(1, 1, 1, 1) }
+                            }
+                            Rectangle {
+                                x: parent.width * (opt.val ?? 0) - 8; y: -4; width: 16; height: 16; radius: 8
+                                color: Qt.hsva(opt.val ?? 0, root.lookup(root.device + ".s") ?? 1, 1, 1)
+                                border { width: 2; color: Theme.text }
+                            }
+                        }
+                        MouseArea {
+                            anchors { fill: bar; topMargin: -9; bottomMargin: -9 }
+                            cursorShape: Qt.PointingHandCursor
+                            onPressed: m => hu.setFrom(m.x)
+                            onPositionChanged: m => { if (pressed) hu.setFrom(m.x) }
+                        }
+                        Rectangle {
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            width: 90; height: 26
+                            radius: Settings.radiusSmall
+                            color: rh.hovered ? Theme.overlay : "transparent"
+                            border { width: 1; color: Theme.red }
+                            Text {
+                                anchors.centerIn: parent
+                                text: "rice red"
+                                color: Theme.red
+                                font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12
+                            }
+                            TapHandler { onTapped: Rgb.matchRice(root.device) }
+                            HoverHandler { id: rh; cursorShape: Qt.PointingHandCursor }
+                        }
                     }
                 }
 
@@ -230,7 +359,7 @@ PickerPanel {
 
     Text {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 8 }
-        text: (apply.running || run.running) ? "saving…" : statusT.running ? "saved" : "↑↓ section    click / drag to change    esc close"
+        text: root.hwError !== "" ? root.hwError : (apply.running || run.running || Rgb.busy || Display.busy) ? "saving…" : statusT.running ? "saved" : "↑↓ section    click / drag to change    esc close"
         color: (apply.running || run.running || statusT.running) ? Theme.red : Theme.muted
         font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10
     }
