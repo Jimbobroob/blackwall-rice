@@ -192,6 +192,22 @@ return function(rice)
     rice.other_monitor = other_monitor -- also reachable from `hyprctl eval 'rice.other_monitor()'`
     hl.bind(key("grave"), other_monitor)
 
+    -- Side monitor off/on (Super+O). Only the signal is cut (DPMS): windows and workspaces stay put.
+    -- Refuses to turn it off when main is missing (KVM), or no screen would be left.
+    local function toggle_side()
+        local side, main = rice.monitor("side"), rice.monitor("main")
+        if not side then return end
+        if side.dpms_status then
+            if not main then return end
+            if side.focused then hl.dispatch(hl.dsp.focus({ monitor = main.name })) end
+            hl.dispatch(hl.dsp.dpms({ action = "off", monitor = side.name }))
+        else
+            hl.dispatch(hl.dsp.dpms({ action = "on", monitor = side.name }))
+        end
+    end
+    rice.toggle_side = toggle_side -- also reachable from `hyprctl eval 'rice.toggle_side()'`
+    hl.bind(key("O"), toggle_side)
+
     -- Alt+Tab window switcher (quickshell/switcher). Hold Alt, tap Tab (Shift+Tab goes back),
     -- let go of Alt to switch. The Alt release only pings Quickshell after an Alt+Tab, and
     -- never swallows the key, so Alt still works normally in games and apps.

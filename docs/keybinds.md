@@ -43,6 +43,7 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 | Keys | Action |
 |---|---|
 | `Super + L` | Lock screen |
+| `Super + O` | Turn the side monitor off / on (standby only: its windows and workspaces stay put). If it had focus, focus and the pointer go to the main monitor. Works in game mode too. Waking the screens after the 5-minute idle screen-off turns both on again |
 | `Super + A` | Quick panel (bottom-right of the main monitor): clock, Wi-Fi / Bluetooth pills with lists, volume and mic sliders, mini player, settings and lock buttons. Esc or a click outside closes |
 | `Print` / `Super + Shift + S` | Snip toolbar on the focused monitor (screen freezes). Modes: region / window / screen / record, plus a timer (off / 3s / 10s). Drag = region (captures on release), `Space` = window mode (click a window), `Tab` / `Shift+Tab` = next / previous mode, `T` = timer, `A` = sound on/off in record mode (desktop audio, on by default), `Enter` = capture (whole screen if nothing selected), `Esc` = cancel. Shots go to `~/Pictures/Screenshots` and the clipboard; click the corner card to edit. While recording, the same keys (or the red REC button in the side bar) stop it; videos go to `~/Videos` |
 | Snip editor (inside it) | `P` pen, `A` arrow, `R` rect, `B` blur, `T` text, `1…4` ink (red / white / black / yellow), `[` `]` stroke size, `Ctrl+Z` undo, `Enter` / `Ctrl+S` save over the shot + copy, `Esc` close. Open the last shot from a terminal: `qs ipc call snip edit ""` |
@@ -113,3 +114,4 @@ Every keybind in the rice. **Update this file whenever a bind is added, changed 
 - 2026-12-11 (refine): added `Super + Ctrl + ← → ↑ ↓` (swap the workspace's two halves, whole; dwindle `swapsplit` with the split ratio mirrored so each half keeps its width).
 - 2026-12-20 (refine): clipboard history moved from `Super + Shift + V` to `Super + Ctrl + V`; the old key is unbound.
 - 2026-12-23 (refine): added ``Super + ` `` (focus the other monitor).
+- 2026-12-24 (refine): added `Super + O` (side monitor off / on).
