@@ -204,8 +204,9 @@ PanelWindow {
             width: parent.width
             icon: "󰚰"
             label: Updates.checking && Updates.count === 0 ? "…" : String(Updates.count)
-            iconColor: Updates.count > 0 ? Theme.magenta : Theme.text
-            labelColor: Updates.count > 0 ? Theme.magenta : Theme.text
+            // magenta: updates pending, grey: up to date, plain: unknown (check failed)
+            iconColor: Updates.count > 0 ? Theme.magenta : Updates.upToDate ? Theme.muted : Theme.text
+            labelColor: Updates.count > 0 ? Theme.magenta : Updates.upToDate ? Theme.muted : Theme.text
             onClicked: Updates.runUpdate()
         }
 
