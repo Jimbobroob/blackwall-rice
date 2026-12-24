@@ -538,6 +538,23 @@ listener {{
     on-timeout = hyprctl dispatch 'hl.dsp.dpms({{ action = "off" }})'
     on-resume = hyprctl dispatch 'hl.dsp.dpms({{ action = "on" }})'
 }}
+
+# Upper limit: screens off even if a fullscreen window (paused video, idle game) blocks the one above.
+listener {{
+    timeout = {settings['lock']['screen_off_max_minutes'] * 60}
+    ignore_inhibit = true
+    on-timeout = hyprctl dispatch 'hl.dsp.dpms({{ action = "off" }})'
+    on-resume = hyprctl dispatch 'hl.dsp.dpms({{ action = "on" }})'
+}}
+
+# Locked: screens off quickly. Both commands do nothing while unlocked, so a monitor
+# switched off by hand (Super+O / Super+Shift+O) isn't woken after every short pause.
+listener {{
+    timeout = {settings['lock']['screen_off_locked_seconds']}
+    ignore_inhibit = true
+    on-timeout = pidof hyprlock && hyprctl dispatch 'hl.dsp.dpms({{ action = "off" }})'
+    on-resume = pidof hyprlock && hyprctl dispatch 'hl.dsp.dpms({{ action = "on" }})'
+}}
 """
     write("hypridle.conf", idle)
 

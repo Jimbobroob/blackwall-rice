@@ -17,6 +17,14 @@ PanelWindow {
     readonly property string a: spec.anchor || "top-left"
     readonly property var m: spec.margin || [48, 48]
 
+    // OLED care (main monitor only): every 3 minutes all widgets step together to another spot within
+    // about 24px, and they are dimmed. Derived from the time, so the widgets always agree on the spot.
+    readonly property bool oled: role === "main"
+    SystemClock { id: driftClock; precision: SystemClock.Minutes; enabled: win.oled }
+    readonly property int driftStep: oled ? Math.floor(driftClock.date.getTime() / 180000) : 0
+    readonly property int driftX: oled ? driftStep * 7 % 25 - 12 : 0
+    readonly property int driftY: oled ? driftStep * 9 % 23 - 11 : 0
+
     readonly property bool cond: !spec.when
         || (spec.when === "playing" && Players.playing)
         || (spec.when === "call" && DiscordVoice.connected)
@@ -30,10 +38,10 @@ PanelWindow {
         top: a.includes("top");   bottom: a.includes("bottom")
     }
     margins {
-        left: a.includes("left") ? m[0] : 0
-        right: a.includes("right") ? m[0] : 0
-        top: a.includes("top") ? m[1] : 0
-        bottom: a.includes("bottom") ? m[1] : 0
+        left: a.includes("left") ? m[0] + driftX : 0
+        right: a.includes("right") ? m[0] - driftX : 0
+        top: a.includes("top") ? m[1] + driftY : 0
+        bottom: a.includes("bottom") ? m[1] - driftY : 0
     }
 
     implicitWidth: loader.item ? loader.item.implicitWidth : 1
@@ -55,11 +63,16 @@ PanelWindow {
         })
     }
 
-    Loader {
-        id: loader
-        active: win.shown
-        source: (win.role === "side" ? files.sideFiles : files.mainFiles)[win.spec.id] || ""
-        onLoaded: pop.play(Math.random() * 300)
+    Item {
+        anchors.fill: parent
+        opacity: win.oled ? 0.7 : 1
+
+        Loader {
+            id: loader
+            active: win.shown
+            source: (win.role === "side" ? files.sideFiles : files.mainFiles)[win.spec.id] || ""
+            onLoaded: pop.play(Math.random() * 300)
+        }
+        GlitchIn { id: pop; target: loader }
     }
-    GlitchIn { id: pop; target: loader }
 }

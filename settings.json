@@ -42,7 +42,13 @@
   },
   "calendar": {
     "holidays": "england-and-wales",
-    "work_days": [0, 1, 2, 3, 4]
+    "work_days": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
   },
   "monitors": {
     "main": {
@@ -215,6 +221,8 @@
   "lock": {
     "idle_minutes": 60,
     "screen_off_minutes": 5,
+    "screen_off_max_minutes": 60,
+    "screen_off_locked_seconds": 30,
     "grace_seconds": 0
   },
   "wallpaper": {

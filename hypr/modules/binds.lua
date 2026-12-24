@@ -192,21 +192,25 @@ return function(rice)
     rice.other_monitor = other_monitor -- also reachable from `hyprctl eval 'rice.other_monitor()'`
     hl.bind(key("grave"), other_monitor)
 
-    -- Side monitor off/on (Super+O). Only the signal is cut (DPMS): windows and workspaces stay put.
-    -- Refuses to turn it off when main is missing (KVM), or no screen would be left.
-    local function toggle_side()
-        local side, main = rice.monitor("side"), rice.monitor("main")
-        if not side then return end
-        if side.dpms_status then
-            if not main then return end
-            if side.focused then hl.dispatch(hl.dsp.focus({ monitor = main.name })) end
-            hl.dispatch(hl.dsp.dpms({ action = "off", monitor = side.name }))
+    -- One monitor off/on: Super+O = side, Super+Shift+O = main (OLED). Only the signal is cut (DPMS):
+    -- windows and workspaces stay put. Refuses to turn a screen off when the other one is missing
+    -- (KVM) or already off, or no screen would be left.
+    local function toggle_screen(role, other_role)
+        local mon, other = rice.monitor(role), rice.monitor(other_role)
+        if not mon then return end
+        if mon.dpms_status then
+            if not other or not other.dpms_status then return end
+            if mon.focused then hl.dispatch(hl.dsp.focus({ monitor = other.name })) end
+            hl.dispatch(hl.dsp.dpms({ action = "off", monitor = mon.name }))
         else
-            hl.dispatch(hl.dsp.dpms({ action = "on", monitor = side.name }))
+            hl.dispatch(hl.dsp.dpms({ action = "on", monitor = mon.name }))
         end
     end
-    rice.toggle_side = toggle_side -- also reachable from `hyprctl eval 'rice.toggle_side()'`
-    hl.bind(key("O"), toggle_side)
+    -- also reachable from `hyprctl eval 'rice.toggle_side()'` / `'rice.toggle_main()'`
+    function rice.toggle_side() toggle_screen("side", "main") end
+    function rice.toggle_main() toggle_screen("main", "side") end
+    hl.bind(key("O"), rice.toggle_side)
+    hl.bind(key("SHIFT + O"), rice.toggle_main)
 
     -- Alt+Tab window switcher (quickshell/switcher). Hold Alt, tap Tab (Shift+Tab goes back),
     -- let go of Alt to switch. The Alt release only pings Quickshell after an Alt+Tab, and
